@@ -1,5 +1,8 @@
 using System;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
+using CodeDesignPlus.Net.Microservice.Users.Rest.Test.Helpers;
+using CodeDesignPlus.Net.Security.Abstractions;
+using Microsoft.Extensions.DependencyInjection;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Rest.Test.Controllers;
 
@@ -17,6 +20,17 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             x.Add("RabbitMQ:UserName", "guest");
             x.Add("RabbitMQ:Password", "guest");
             x.Add("Security:ValidAudiences:0", Guid.NewGuid().ToString());
+            x.Add("Security:ValidIssuer", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");
+            x.Add("ServiceBus:Enable", "false");
+            x.Add("RabbitMQ:Enable", "true");
+            // The compose stack does not wait for the broker to be ready: give the first connection up to 50 s.
+            x.Add("RabbitMQ:RetryInterval", "5000");
+        };
+
+        // The stack has no ms-tenants: the snapshot of the tenant sent in X-Tenant comes from a fake.
+        server.ConfigureServices = (services) =>
+        {
+            services.AddSingleton<ITenantDirectory, FakeTenantDirectory>();
         };
     }
 
@@ -72,8 +86,11 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
-            Phone = "123456789",
-            Email = "joe@fake.com"
+            Phone = "+573001234567",
+            Email = UniqueEmail("joe"),
+            DocumentNumber = "1023456781",
+            DocumentType = CitizenshipCard,
+            IsActive = true
         };
 
         var json = JsonSerializer.Serialize(data);
@@ -106,8 +123,10 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             DisplayName = "Bart Simpson",
             FirstName = "Bart",
             LastName = "Simpson",
-            Phone = "123456700",
-            Email = "bart@fake.com",
+            Phone = "+573001234500",
+            Email = UniqueEmail("bart"),
+            DocumentNumber = "1023456782",
+            DocumentType = CitizenshipCard,
             IsActive = true,
         };
 
@@ -214,13 +233,14 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
     {
         var userCreated = await this.CreateUserAsync();
 
-        // La copropiedad va primero: un rol cuelga de ella, asi que darselo a quien no pertenece a
-        // ninguna seria darle un papel en ninguna parte.
+        // The residential complex goes first: a role hangs from it, so giving one to a user who belongs to none
+        // would be giving them a role nowhere.
         await this.AddTenantAsync(userCreated.Id);
 
         var data = new AddRoleDto
         {
             Id = userCreated.Id,
+            TenantId = Copropiedad,
             Role = Administrador
         };
 
@@ -242,7 +262,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         Assert.Equal(userCreated.Phone, user.Phone);
         Assert.Equal(userCreated.DisplayName, user.DisplayName);
 
-        // El rol esta dentro de su copropiedad, no en la raiz del usuario.
+        // The role lives inside its residential complex, not at the root of the user.
         Assert.Contains(Administrador, user.Tenants.Single(x => x.Id == Copropiedad).Roles);
         Assert.Empty(user.Roles);
     }
@@ -255,24 +275,13 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
 
         await this.AddTenantAsync(userCreated.Id);
 
-        var data = new AddRoleDto
-        {
-            Id = userCreated.Id,
-            Role = Administrador
-        };
+        // A second role keeps the user in the complex: removing the last one would take them out of it.
+        await this.AddRoleAsync(userCreated.Id, Administrador);
+        await this.AddRoleAsync(userCreated.Id, Owner);
 
-        var json = JsonSerializer.Serialize(data);
+        var response = await this.RequestAsync($"http://localhost/api/User/{userCreated.Id}/role/{Administrador}/tenant/{Copropiedad}", null, HttpMethod.Delete);
 
-        var content = new StringContent(json, Encoding.UTF8, "application/json");
-
-        var responseAddRole = await this.RequestAsync($"http://localhost/api/User/{userCreated.Id}/role", content, HttpMethod.Post);
-
-        Assert.NotNull(responseAddRole);
-        Assert.Equal(HttpStatusCode.NoContent, responseAddRole.StatusCode);
-
-        var response = await this.RequestAsync($"http://localhost/api/User/{userCreated.Id}/role/{data.Role}", content, HttpMethod.Delete);
-
-        var user = await this.GetRecordAsync(data.Id);
+        var user = await this.GetRecordAsync(userCreated.Id);
 
         Assert.NotNull(response);
         Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
@@ -284,7 +293,30 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         Assert.Equal(userCreated.Phone, user.Phone);
         Assert.Equal(userCreated.DisplayName, user.DisplayName);
 
-        Assert.Empty(user.Tenants.Single(x => x.Id == Copropiedad).Roles);
+        var roles = user.Tenants.Single(x => x.Id == Copropiedad).Roles;
+
+        Assert.DoesNotContain(Administrador, roles);
+        Assert.Contains(Owner, roles);
+    }
+
+    [Fact]
+    public async Task RemoveRole_LastRoleOfTheUser_DeletesTheUser()
+    {
+        var userCreated = await this.CreateUserAsync();
+
+        await this.AddTenantAsync(userCreated.Id);
+
+        await this.AddRoleAsync(userCreated.Id, Administrador);
+
+        var response = await this.RequestAsync($"http://localhost/api/User/{userCreated.Id}/role/{Administrador}/tenant/{Copropiedad}", null, HttpMethod.Delete);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+
+        // Without any complex or platform role left, the user is deleted.
+        var lookup = await this.SendAsync($"http://localhost/api/User/{userCreated.Id}", null, HttpMethod.Get);
+
+        Assert.Equal(HttpStatusCode.BadRequest, lookup.StatusCode);
+        Assert.Contains("\"error_code\":\"203\"", await lookup.Content.ReadAsStringAsync());
     }
 
 
@@ -411,8 +443,10 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             DisplayName = "Bart Simpson",
             FirstName = "Bart",
             LastName = "Simpson",
-            Phone = "123456700",
-            Email = "bart@fake.com",
+            Phone = "+573001234500",
+            Email = UniqueEmail("bart"),
+            DocumentNumber = "1023456782",
+            DocumentType = CitizenshipCard,
             IsActive = true,
             Contact = dataContact,
             Job = dataJob
@@ -473,8 +507,11 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             FirstName = "Joe",
             LastName = "Doe",
             DisplayName = "Joe Doe",
-            Phone = "123456789",
-            Email = "joe@fake.com"
+            Phone = "+573001234567",
+            Email = UniqueEmail("joe"),
+            DocumentNumber = "1023456781",
+            DocumentType = CitizenshipCard,
+            IsActive = true
         };
 
         var json = JsonSerializer.Serialize(data);
@@ -495,11 +532,19 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         return JsonSerializer.Deserialize<UserDto>(json)!;
     }
 
-    private static readonly Guid Copropiedad = Guid.Parse("20d2459d-674e-476e-adb4-dcb0f7a224fa");
-    private static readonly Guid Administrador = Guid.Parse("1a43656c-f457-4695-8bfd-903be4b66097");
+    private static readonly Domain.ValueObjects.DocumentType CitizenshipCard = new(Guid.Parse("4f6d2c1e-8a3b-4e5f-9c7d-1a2b3c4d5e6f"), "Cédula de Ciudadanía", "CC");
 
     /// <summary>
-    /// Mete al usuario en la copropiedad del contexto. Sin esto no se le puede dar ningun rol.
+    /// Every user needs an email of their own: the service rejects a second account with the same address.
+    /// </summary>
+    private static string UniqueEmail(string name) => $"{name}.{Guid.NewGuid():N}@fake.com";
+
+    private static readonly Guid Copropiedad = Guid.Parse("20d2459d-674e-476e-adb4-dcb0f7a224fa");
+    private static readonly Guid Administrador = Guid.Parse("1a43656c-f457-4695-8bfd-903be4b66097");
+    private static readonly Guid Owner = Guid.Parse("7c0e9a51-2f4d-4b8e-a6c3-5d1f8e2b9a04");
+
+    /// <summary>
+    /// Adds the user to the residential complex of the context. Without it no role can be given to them.
     /// </summary>
     private async Task AddTenantAsync(Guid userId)
     {
@@ -516,7 +561,29 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         await this.RequestAsync($"http://localhost/api/User/{userId}/tenant", content, HttpMethod.Post);
     }
 
+    private async Task AddRoleAsync(Guid userId, Guid role)
+    {
+        var data = new AddRoleDto { Id = userId, TenantId = Copropiedad, Role = role };
+
+        var content = new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json");
+
+        await this.RequestAsync($"http://localhost/api/User/{userId}/role", content, HttpMethod.Post);
+    }
+
     private async Task<HttpResponseMessage> RequestAsync(string uri, HttpContent? content, HttpMethod method)
+    {
+        var response = await this.SendAsync(uri, content, method);
+
+        if (!response.IsSuccessStatusCode)
+        {
+            var data = await response.Content.ReadAsStringAsync();
+            throw new Exception($"{method} {uri} returned {(int)response.StatusCode}: {data}");
+        }
+
+        return response;
+    }
+
+    private Task<HttpResponseMessage> SendAsync(string uri, HttpContent? content, HttpMethod method)
     {
         var httpRequestMessage = new HttpRequestMessage()
         {
@@ -526,19 +593,11 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         };
         httpRequestMessage.Headers.Authorization = new AuthenticationHeaderValue("TestAuth");
 
-        // Los roles cuelgan de una copropiedad, asi que el contexto tiene que traerla: sin esta cabecera
-        // el comando se rechaza por copropiedad vacia.
+        // Roles hang from a residential complex, so the context has to carry one: without this header the command is
+        // rejected for an empty tenant.
         httpRequestMessage.Headers.Add("X-Tenant", Copropiedad.ToString());
 
-        var response = await Client.SendAsync(httpRequestMessage);
-
-        if (!response.IsSuccessStatusCode)
-        {
-            var data = await response.Content.ReadAsStringAsync();
-            throw new Exception(data);
-        }
-
-        return response;
+        return Client.SendAsync(httpRequestMessage);
     }
 
 }
