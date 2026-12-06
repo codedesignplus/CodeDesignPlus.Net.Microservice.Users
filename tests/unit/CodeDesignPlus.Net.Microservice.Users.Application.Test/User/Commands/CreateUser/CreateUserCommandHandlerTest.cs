@@ -25,7 +25,7 @@ public class CreateUserCommandHandlerTest
         var cancellationToken = CancellationToken.None;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, cancellationToken));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, cancellationToken));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -82,7 +82,7 @@ public class CreateUserCommandHandlerTest
         repositoryMock.Setup(repo => repo.ExistsByEmailAsync(request.Email, It.IsAny<CancellationToken>())).ReturnsAsync(true);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         // Assert
         Assert.Equal(Errors.UserEmailAlreadyExists.GetCode(), exception.Code);

@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.DeleteUser;
 
-public class DeleteUsersCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<DeleteUserCommand>
+public class DeleteUsersCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<DeleteUserCommand>
 {
-    public async Task Handle(DeleteUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(DeleteUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class DeleteUsersCommandHandler(IUserRepository repository, IUserContext 
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

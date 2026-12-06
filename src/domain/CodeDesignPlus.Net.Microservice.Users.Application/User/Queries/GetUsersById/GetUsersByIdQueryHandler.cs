@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetUsersById;
 
-public class GetUsersByIdQueryHandler(IUserRepository repository, IMapper mapper, ICacheManager cacheManager) : IRequestHandler<GetUsersByIdQuery, UserDto>
+public class GetUsersByIdQueryHandler(IUserRepository repository, IMapper mapper, ICacheManager cacheManager) : IQueryHandler<GetUsersByIdQuery, UserDto>
 {
-    public async Task<UserDto> Handle(GetUsersByIdQuery request, CancellationToken cancellationToken)
+    public async ValueTask<UserDto> Handle(GetUsersByIdQuery request, CancellationToken cancellationToken)
     {
          ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

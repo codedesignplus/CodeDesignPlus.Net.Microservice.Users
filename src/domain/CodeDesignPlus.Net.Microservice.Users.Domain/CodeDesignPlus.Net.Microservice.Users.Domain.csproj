@@ -1,13 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net9.0</TargetFramework>
+    <TargetFramework>net10.0</TargetFramework>
     <ImplicitUsings>enable</ImplicitUsings>
     <Nullable>enable</Nullable>
+    <NoWarn>$(NoWarn);CS1591</NoWarn>
+    <!-- The value objects of the user travel in the request bodies: their XML documentation reaches the OpenAPI documents and Scalar (Kappali pendings/785). -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
   </PropertyGroup>
   <ItemGroup>
-    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.Mongo" Version="1.0.0-beta.14161" />
-    <PackageReference Include="CodeDesignPlus.Net.ValueObjects" Version="1.0.0-beta.14161" />
+    <PackageReference Include="CodeDesignPlus.Net.Exceptions" Version="10.0.0-beta.178" />
+    <PackageReference Include="CodeDesignPlus.Net.Mongo" Version="10.0.0-beta.178" />
+    <PackageReference Include="CodeDesignPlus.Net.ValueObjects" Version="10.0.0-beta.178" />
   </ItemGroup>
   <ItemGroup>
     <Folder Include="Entities/" />

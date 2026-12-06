@@ -5,7 +5,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.SetTen
 /// </summary>
 /// <param name="TenantId">La copropiedad.</param>
 /// <param name="PurgeAfter">Cuándo se purga, o <c>null</c> si se restauró.</param>
-public record SetTenantPurgeAfterCommand(Guid TenantId, Instant? PurgeAfter) : IRequest;
+public record SetTenantPurgeAfterCommand(Guid TenantId, Instant? PurgeAfter) : ICommand;
 
 public class Validator : AbstractValidator<SetTenantPurgeAfterCommand>
 {

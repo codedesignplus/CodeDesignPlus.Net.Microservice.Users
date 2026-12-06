@@ -6,7 +6,7 @@ using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Users.Domain;
 using CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
 using CodeDesignPlus.Net.Microservice.Users.Domain.ValueObjects;
-using MediatR;
+using Mediator;
 using Xunit;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Test.Consumers;

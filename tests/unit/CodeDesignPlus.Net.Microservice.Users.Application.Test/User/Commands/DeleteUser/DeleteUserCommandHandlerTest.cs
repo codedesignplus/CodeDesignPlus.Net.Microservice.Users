@@ -18,7 +18,7 @@ public class DeleteUserCommandHandlerTest
         var handler = new DeleteUsersCommandHandler(mockRepository.Object, mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(null!, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -42,7 +42,7 @@ public class DeleteUserCommandHandlerTest
         var handler = new DeleteUsersCommandHandler(mockRepository.Object, mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         Assert.Equal(Errors.UserNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.UserNotFound.GetCode(), exception.Code);

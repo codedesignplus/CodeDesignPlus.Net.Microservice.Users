@@ -25,7 +25,7 @@ public class RemoveGroupFromUserTest
             .Returns<GetUsersByIdQuery, CancellationToken>((_, _) =>
             {
                 ApplicationGuard.IsNull((object?)null, Errors.UserNotFound);
-                return Task.FromResult<UserDto>(null!);
+                return ValueTask.FromResult<UserDto>(null!);
             });
         var service = new UserService(mediator.Object);
 

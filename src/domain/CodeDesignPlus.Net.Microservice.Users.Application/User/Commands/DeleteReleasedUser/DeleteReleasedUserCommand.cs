@@ -5,7 +5,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.Delete
 /// </summary>
 /// <param name="Id">El usuario.</param>
 /// <param name="IdUser">Quien lo pide.</param>
-public record DeleteReleasedUserCommand(Guid Id, Guid IdUser) : IRequest<bool>;
+public record DeleteReleasedUserCommand(Guid Id, Guid IdUser) : ICommand<bool>;
 
 /// <summary>
 /// Valida el comando.

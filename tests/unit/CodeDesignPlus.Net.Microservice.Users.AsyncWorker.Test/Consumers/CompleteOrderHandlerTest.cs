@@ -11,7 +11,7 @@ using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Dtos;
 using CodeDesignPlus.Net.Microservice.Users.Domain;
 using CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
 using CodeDesignPlus.Net.PubSub.Abstractions;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Options;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Test.Consumers;
@@ -50,18 +50,18 @@ public class CompleteOrderHandlerTest
         // comandos reescriben el documento entero, asi que el segundo tiene que leer lo que dejo el primero.
         // La segunda es nueva: un rol cuelga de una copropiedad, asi que pedirlo antes de que el usuario
         // pertenezca a ella es pedir un papel en ninguna parte.
-        var tenantEnCurso = new TaskCompletionSource();
+        var tenantEnCurso = new TaskCompletionSource<Unit>();
         var rolPedido = false;
 
         var mediator = new Mock<IMediator>();
 
         mediator
             .Setup(x => x.Send(It.IsAny<AddTenantCommand>(), It.IsAny<CancellationToken>()))
-            .Returns(tenantEnCurso.Task);
+            .Returns(new ValueTask<Unit>(tenantEnCurso.Task));
 
         mediator
             .Setup(x => x.Send(It.IsAny<AddRoleCommand>(), It.IsAny<CancellationToken>()))
-            .Returns(() => { rolPedido = true; return Task.CompletedTask; });
+            .Returns(() => { rolPedido = true; return ValueTask.FromResult(Unit.Value); });
 
         var repositorio = new Mock<IUserRepository>();
         repositorio
@@ -76,7 +76,7 @@ public class CompleteOrderHandlerTest
 
         Assert.False(rolPedido, "el rol se pidio antes de que la copropiedad estuviera");
 
-        tenantEnCurso.SetResult();
+        tenantEnCurso.SetResult(Unit.Value);
         await enCurso;
 
         Assert.True(rolPedido);
@@ -92,8 +92,8 @@ public class CompleteOrderHandlerTest
         var mediator = new Mock<IMediator>();
         mediator
             .Setup(x => x.Send(It.IsAny<AddTenantCommand>(), It.IsAny<CancellationToken>()))
-            .Callback<object, CancellationToken>((command, _) => sent = (AddTenantCommand)command)
-            .Returns(Task.CompletedTask);
+            .Callback<ICommand<Unit>, CancellationToken>((command, _) => sent = (AddTenantCommand)command)
+            .ReturnsAsync(Unit.Value);
 
         var repository = new Mock<IUserRepository>();
         repository
@@ -194,7 +194,7 @@ public class CompleteOrderHandlerTest
                 await Task.Yield();
 
                 if (!tenants.Contains(c.TenantId))
-                    return;
+                    return Unit.Value;
 
                 if (!roles.TryGetValue(c.TenantId, out var deLaCopropiedad))
                     roles[c.TenantId] = deLaCopropiedad = [];
@@ -204,6 +204,8 @@ public class CompleteOrderHandlerTest
 
                 doc.Roles = roles;
                 doc.Tenants = tenants;
+
+                return Unit.Value;
             });
 
         mediator
@@ -219,6 +221,8 @@ public class CompleteOrderHandlerTest
 
                 doc.Roles = roles;
                 doc.Tenants = tenants;
+
+                return Unit.Value;
             });
 
         return mediator.Object;

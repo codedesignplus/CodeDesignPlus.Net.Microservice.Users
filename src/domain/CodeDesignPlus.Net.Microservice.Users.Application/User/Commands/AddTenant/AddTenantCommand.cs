@@ -1,7 +1,12 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddTenant;
 
+/// <summary>
+/// Adds a user to a residential complex.
+/// </summary>
+/// <param name="UserId">The identifier of the user. The route sets it: any value sent in the body is replaced. <example>58869df7-18a5-4980-af64-b37d57843240</example></param>
+/// <param name="Tenant">The residential complex the user joins.</param>
 [DtoGenerator]
-public record AddTenantCommand(Guid UserId, TenantDto Tenant) : IRequest
+public record AddTenantCommand(Guid UserId, TenantDto Tenant) : ICommand
 {
     /// <summary>
     /// Adds a tenant the user has just bought (see <see cref="ByPurchase"/>).

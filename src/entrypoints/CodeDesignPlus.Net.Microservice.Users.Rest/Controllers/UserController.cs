@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdatePicture;
 using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
@@ -6,21 +7,32 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects
 namespace CodeDesignPlus.Net.Microservice.Users.Rest.Controllers;
 
 /// <summary>
-/// Controller for managing the Users.
+/// Users: the people who use the platform, the residential complexes they belong to and the roles they have in each
+/// one, with their contact and job information.
 /// </summary>
+/// <remarks>
+/// Every operation needs a token.
+/// </remarks>
 /// <param name="mediator">Mediator instance for sending commands and queries.</param>
 /// <param name="mapper">Mapper instance for mapping between DTOs and commands/queries.</param>
+/// <param name="user">The user who makes the request.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Usuarios")]
 public class UserController(IMediator mediator, IMapper mapper, IUserContext user) : ControllerBase
 {
     /// <summary>
-    /// Get all Users.
+    /// Lists the users
     /// </summary>
-    /// <param name="criteria">Criteria for filtering and sorting the Users.</param>
+    /// <remarks>
+    /// Filter, sort and page with the query parameters. For example, the active users by last name:
+    /// <c>filters=isActive=true&amp;orderBy=lastName</c>.
+    /// </remarks>
+    /// <param name="criteria">Filters, order and paging.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>Collection of Users.</returns>
+    /// <returns>A page of users.</returns>
     [HttpGet]
+    [Description("Consultar los usuarios")]
     [ProducesResponseType<Pagination<UserDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUsers([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -30,12 +42,13 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Get a User by its ID.
+    /// Gets a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
+    /// <param name="id">The identifier of the user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>The User.</returns>
+    /// <returns>The user.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un usuario por id")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUserById(Guid id, CancellationToken cancellationToken)
     {
@@ -45,12 +58,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Create a new User.
+    /// Creates a user
     /// </summary>
-    /// <param name="data">Data for creating the User.</param>
+    /// <remarks>
+    /// The client generates the identifier, so the request can be sent again safely after a network failure.
+    /// The email address must not belong to another user.
+    /// </remarks>
+    /// <param name="data">The user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was created.</returns>
     [HttpPost]
+    [Description("Crear un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserDto data, CancellationToken cancellationToken)
     {
         await mediator.Send(mapper.Map<CreateUserCommand>(data), cancellationToken);
@@ -59,13 +78,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Update an existing User.
+    /// Updates a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">Data for updating the User.</param>
+    /// <remarks>
+    /// Replaces the personal data of the user. The contact and job information do not change.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The new personal data of the user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -76,12 +100,14 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Delete an existing User.
+    /// Deletes a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
+    /// <param name="id">The identifier of the user.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteUser(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteUserCommand(id), cancellationToken);
@@ -90,13 +116,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Add a tenant to a User.
+    /// Adds a user to a residential complex
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">>Data for adding the tenant.</param>
+    /// <remarks>
+    /// The user joins the complex without roles; give them one with the role operation.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The residential complex.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was added to the residential complex.</returns>
     [HttpPost("{id}/tenant")]
+    [Description("Agregar un usuario a una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddTenant(Guid id, [FromBody] AddTenantDto data, CancellationToken cancellationToken)
     {
         data.UserId = id;
@@ -107,13 +138,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Remove a tenant from a User.
+    /// Removes a user from a residential complex
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="idTenant">The unique identifier of the tenant.</param>
+    /// <remarks>
+    /// The user loses every role they had in that complex.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="idTenant">The identifier of the residential complex.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
+    /// <returns>The user was removed from the residential complex.</returns>
     [HttpDelete("{id}/tenant/{idTenant}")]
+    [Description("Quitar un usuario de una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveTenant(Guid id, Guid idTenant, CancellationToken cancellationToken)
     {
         var command = new RemoveTenantCommand(id, idTenant);
@@ -124,22 +160,19 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Add a role to a User.
+    /// Gives a user a role in a residential complex
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">>Data for adding the role, including the tenant it applies to.</param>
-    /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
     /// <remarks>
-    /// La copropiedad viene en el cuerpo y no del contexto: la consola de administracion gestiona a un
-    /// usuario a traves de todas sus copropiedades, asi que forzar la que se esta mirando impediria darle
-    /// un papel en cualquier otra.
-    /// <para>
-    /// Lo que protege no es de donde salga, sino la pertenencia: el agregado rechaza un rol en una
-    /// copropiedad a la que el usuario no pertenece.
-    /// </para>
+    /// The residential complex goes in the body, so a user can be managed across all the complexes they belong to.
+    /// If the user does not belong to the complex yet, they join it with that role. Giving a role the user already has changes nothing.
     /// </remarks>
+    /// <param name="id">The identifier of the user. Send the same one as <c>id</c> in the body.</param>
+    /// <param name="data">The user, the role and the residential complex it applies to.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The role was given.</returns>
     [HttpPost("{id}/role")]
+    [Description("Asignar un rol a un usuario en una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddRole(Guid id, [FromBody] AddRoleDto data, CancellationToken cancellationToken)
     {
         data.IdUser = id;
@@ -150,14 +183,20 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Remove a role from a User.
+    /// Removes a role from a user in a residential complex
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="role">The catalogue identifier of the role to be removed.</param>
-    /// <param name="tenantId">The tenant it is removed from. In the others the user keeps it.</param>
+    /// <remarks>
+    /// The user keeps the role in the other complexes. If the user is left without roles in the complex, they leave it;
+    /// and if they are left without any complex or platform role, the user is deleted.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="role">The identifier of the role in the roles catalog.</param>
+    /// <param name="tenantId">The identifier of the residential complex the role is removed from.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
+    /// <returns>The role was removed.</returns>
     [HttpDelete("{id}/role/{role}/tenant/{tenantId}")]
+    [Description("Quitar un rol a un usuario en una copropiedad")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveRole(Guid id, Guid role, Guid tenantId, CancellationToken cancellationToken)
     {
         // Se retira solo de esa copropiedad. En las demas el usuario lo conserva, y por eso la ruta la
@@ -170,13 +209,15 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Update the contact information of a User.
+    /// Updates the contact information of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">Data for updating the contact information.</param>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The new contact information.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The contact information was updated.</returns>
     [HttpPatch("{id}/contact")]
+    [Description("Actualizar la información de contacto de un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateContact(Guid id, [FromBody] UpdateContactDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -187,13 +228,15 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Update the job information of a User.
+    /// Updates the job information of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">Data for updating the job information.</param>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The new job information.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>HTTP status code 204 (No Content).</returns>
+    /// <returns>The job information was updated.</returns>
     [HttpPatch("{id}/job")]
+    [Description("Actualizar la información laboral de un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateJob(Guid id, [FromBody] UpdateJobDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -204,13 +247,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Update the profile information of a User.
+    /// Updates the profile of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">>Data for updating the profile information.</param>
+    /// <remarks>
+    /// Replaces the personal data, the contact information and the job information at once.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The new profile.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
+    /// <returns>The profile was updated.</returns>
     [HttpPut("{id}/profile")]
+    [Description("Actualizar el perfil de un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -221,13 +269,18 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     }
 
     /// <summary>
-    /// Update the picture of a User.
+    /// Sets the profile picture of a user
     /// </summary>
-    /// <param name="id">The unique identifier of the User.</param>
-    /// <param name="data">Data for updating the picture.</param>
+    /// <remarks>
+    /// Upload the file to the file storage service first, then send its identifier, name and folder here.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="data">The file of the picture.</param>
     /// <param name="cancellationToken">Cancellation token.</param>
-    /// <returns>>HTTP status code 204 (No Content).</returns>
+    /// <returns>The picture was set.</returns>
     [HttpPatch("{id}/picture")]
+    [Description("Cambiar la foto de perfil de un usuario")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdatePicture(Guid id, [FromBody] UpdatePictureDto data, CancellationToken cancellationToken)
     {
         var command = mapper.Map<UpdatePictureCommand>(data);

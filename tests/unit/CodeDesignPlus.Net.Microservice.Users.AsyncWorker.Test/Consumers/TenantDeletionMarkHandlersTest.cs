@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.SetTenantPurgeAfter;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Consumers;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 using Xunit;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Test.Consumers;

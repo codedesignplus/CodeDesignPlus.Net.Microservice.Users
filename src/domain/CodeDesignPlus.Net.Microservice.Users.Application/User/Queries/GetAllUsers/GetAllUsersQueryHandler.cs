@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetAllUsers;
 
-public class GetAllUsersQueryHandler(IUserRepository repository, IMapper mapper) : IRequestHandler<GetAllUsersQuery, Pagination<UserDto>>
+public class GetAllUsersQueryHandler(IUserRepository repository, IMapper mapper) : IQueryHandler<GetAllUsersQuery, Pagination<UserDto>>
 {
-    public async Task<Pagination<UserDto>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
+    public async ValueTask<Pagination<UserDto>> Handle(GetAllUsersQuery request, CancellationToken cancellationToken)
     {        
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

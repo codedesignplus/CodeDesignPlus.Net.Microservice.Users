@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveTenant;
 
-public class RemoveTenantCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<RemoveTenantCommand>
+public class RemoveTenantCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveTenantCommand>
 {
-    public async Task Handle(RemoveTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RemoveTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class RemoveTenantCommandHandler(IUserRepository repository, IUserContext
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

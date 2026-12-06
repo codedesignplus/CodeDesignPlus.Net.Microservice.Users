@@ -4,7 +4,7 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddTenant;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Users.gRpc.Services;
 using Google.Protobuf.WellKnownTypes;
-using MediatR;
+using Mediator;
 using Moq;
 
 namespace CodeDesignPlus.Net.Microservice.Users.gRpc.Test.Services;
@@ -24,6 +24,11 @@ public class UserServiceTest : ServerBase<Program>
             x.Add("RabbitMQ:UserName", "guest");
             x.Add("RabbitMQ:Password", "guest");
             x.Add("Security:ValidAudiences:0", Guid.NewGuid().ToString());
+            x.Add("Security:ValidIssuer", "https://login.microsoftonline.com/00000000-0000-0000-0000-000000000000/v2.0");
+            x.Add("ServiceBus:Enable", "false");
+            x.Add("RabbitMQ:Enable", "true");
+            // The compose stack does not wait for the broker to be ready: give the first connection up to 50 s.
+            x.Add("RabbitMQ:RetryInterval", "5000");
         };
     }
 
@@ -70,7 +75,7 @@ public class UserServiceTest : ServerBase<Program>
 
         var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 
-        // La copropiedad primero: un rol cuelga de ella, y darselo a quien no pertenece se rechaza.
+        // The residential complex first: a role hangs from it, and giving one to a user who does not belong is rejected.
         aggregate.AddTenant(tenantId, "Malpelo XXI", aggregate.Id);
 
         var repository = Services.GetRequiredService<IUserRepository>();
@@ -88,7 +93,7 @@ public class UserServiceTest : ServerBase<Program>
 
         Assert.NotNull(user);
 
-        // El rol vive dentro de su copropiedad, no en la raiz del usuario.
+        // The role lives inside its residential complex, not at the root of the user.
         Assert.Contains(group, user.Tenants.Single(x => x.Id == tenantId).Roles);
         Assert.Empty(user.Roles);
     }

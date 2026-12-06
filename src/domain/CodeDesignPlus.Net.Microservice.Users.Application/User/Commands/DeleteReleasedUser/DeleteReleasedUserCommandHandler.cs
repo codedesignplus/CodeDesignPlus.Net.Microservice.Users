@@ -12,7 +12,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.Delete
 /// <param name="repository">El repositorio de usuarios.</param>
 /// <param name="pubsub">El bus de eventos.</param>
 /// <param name="cacheManager">La caché de usuarios.</param>
-public class DeleteReleasedUserCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<DeleteReleasedUserCommand, bool>
+public class DeleteReleasedUserCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<DeleteReleasedUserCommand, bool>
 {
     /// <summary>
     /// Borra la cuenta si sigue desactivada por no tener nada.
@@ -20,7 +20,7 @@ public class DeleteReleasedUserCommandHandler(IUserRepository repository, IPubSu
     /// <param name="request">El comando.</param>
     /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns><c>true</c> si se borró; <c>false</c> si no existe o ya no está en ese estado.</returns>
-    public async Task<bool> Handle(DeleteReleasedUserCommand request, CancellationToken cancellationToken)
+    public async ValueTask<bool> Handle(DeleteReleasedUserCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 

@@ -8,9 +8,9 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.SetTen
 /// copropiedad se la devuelve tal como estaba. Se invalida la caché de cada miembro, porque <c>/init</c> lee el usuario
 /// de ahí.
 /// </remarks>
-public class SetTenantPurgeAfterCommandHandler(IUserRepository repository, ICacheManager cacheManager) : IRequestHandler<SetTenantPurgeAfterCommand>
+public class SetTenantPurgeAfterCommandHandler(IUserRepository repository, ICacheManager cacheManager) : ICommandHandler<SetTenantPurgeAfterCommand>
 {
-    public async Task Handle(SetTenantPurgeAfterCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(SetTenantPurgeAfterCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -27,5 +27,7 @@ public class SetTenantPurgeAfterCommandHandler(IUserRepository repository, ICach
                 await cacheManager.RemoveAsync(member.Id.ToString());
             }
         }
+
+        return Unit.Value;
     }
 }

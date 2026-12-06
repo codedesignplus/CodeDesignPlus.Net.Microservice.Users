@@ -27,7 +27,7 @@ public class UpdateUserCommandHandlerTest
         UpdateUserCommand request = null!;
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
         
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -44,7 +44,7 @@ public class UpdateUserCommandHandlerTest
             .ReturnsAsync((UserAggregate)null!);
 
         // Act & Assert
-        var exceptino = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(request, CancellationToken.None));
+        var exceptino = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(request, CancellationToken.None));
 
         Assert.Equal(Errors.UserNotFound.GetMessage(), exceptino.Message);
         Assert.Equal(Errors.UserNotFound.GetCode(), exceptino.Code);

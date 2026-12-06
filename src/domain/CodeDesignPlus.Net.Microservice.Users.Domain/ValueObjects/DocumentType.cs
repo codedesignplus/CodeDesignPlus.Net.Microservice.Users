@@ -1,14 +1,29 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Domain.ValueObjects;
 
 /// <summary>
-/// Reference to an entry of the TypeDocument catalog owned by ms-catalogs.
-///
-/// Keeps the shape of <c>Item&lt;string&gt;</c> — <see cref="Id"/> plus the display snapshot in
-/// <see cref="Value"/> — and adds <see cref="Code"/>, which is the interoperable half: it is what
-/// the payment gateway expects and what travels to Entra as a directory extension attribute.
-/// The identifier alone is useless outside this database.
+/// The type of an identity document, as it is in the document types catalog of the country: the identifier of the
+/// entry, its name and its code.
 /// </summary>
-/// <param name="Id">Identifier of the catalog entry in ms-catalogs.</param>
-/// <param name="Value">Display name at the time of selection, e.g. "Cédula de Ciudadanía".</param>
-/// <param name="Code">Stable catalog code, e.g. "CC", "NIT", "PP".</param>
-public record DocumentType(Guid Id, string Value, string Code);
+/// <param name="Id">The identifier of the document type in the catalog.</param>
+/// <param name="Value">The name of the document type.</param>
+/// <param name="Code">The code of the document type.</param>
+public record DocumentType(Guid Id, string Value, string Code)
+{
+    /// <summary>
+    /// The identifier of the document type in the catalog.
+    /// </summary>
+    /// <example>c0d0c000-0000-0000-0000-000000000013</example>
+    public Guid Id { get; init; } = Id;
+
+    /// <summary>
+    /// The name of the document type, as people know it.
+    /// </summary>
+    /// <example>Cédula de Ciudadanía</example>
+    public string Value { get; init; } = Value;
+
+    /// <summary>
+    /// The code of the document type in the official table of the country; in Colombia, the code of the DIAN.
+    /// </summary>
+    /// <example>13</example>
+    public string Code { get; init; } = Code;
+}

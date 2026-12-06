@@ -1,6 +1,6 @@
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemovePurgedTenant;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Consumers;
 
@@ -12,6 +12,6 @@ public class RemovePurgedTenantHandler(IMediator mediator) : IEventHandler<Tenan
 {
     public Task HandleAsync(TenantPurgedDomainEvent data, CancellationToken token)
     {
-        return mediator.Send(new RemovePurgedTenantCommand(data.AggregateId), token);
+        return mediator.Send(new RemovePurgedTenantCommand(data.AggregateId), token).AsTask();
     }
 }

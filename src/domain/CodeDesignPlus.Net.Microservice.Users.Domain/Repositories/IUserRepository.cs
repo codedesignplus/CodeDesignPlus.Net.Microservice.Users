@@ -83,7 +83,10 @@ public interface IUserRepository : IRepositoryBase
     /// Misma razón que <see cref="AddRoleAsync"/>: se escribe solo ese campo de esa copropiedad, sin reescribir el
     /// documento. Repetirlo es inofensivo.
     /// </remarks>
+    /// <param name="id">El usuario.</param>
+    /// <param name="tenantId">La copropiedad.</param>
     /// <param name="purgeAfter">La fecha de purga, o <c>null</c> si la copropiedad se restauró.</param>
+    /// <param name="cancellationToken">Token de cancelación.</param>
     /// <returns><c>true</c> si el usuario pertenece a la copropiedad.</returns>
     Task<bool> SetTenantPurgeAfterAsync(Guid id, Guid tenantId, Instant? purgeAfter, CancellationToken cancellationToken);
 
@@ -105,6 +108,7 @@ public interface IUserRepository : IRepositoryBase
     /// <param name="tenant">Solo los miembros de esa copropiedad, o <c>null</c> para todos.</param>
     /// <param name="page">La pagina, empezando en 1.</param>
     /// <param name="pageSize">Cuantos usuarios por pagina.</param>
+    /// <param name="cancellationToken">Token de cancelación.</param>
     Task<List<UserAggregate>> GetSnapshotPageAsync(Guid? tenant, int page, int pageSize, CancellationToken cancellationToken);
 
     /// <summary>
