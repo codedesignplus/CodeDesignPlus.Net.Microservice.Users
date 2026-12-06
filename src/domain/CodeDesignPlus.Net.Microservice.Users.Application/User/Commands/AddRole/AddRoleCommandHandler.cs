@@ -23,9 +23,9 @@ public class AddRoleCommandHandler(
     IUserRepository repository,
     ITenantDirectory tenantDirectory,
     IPubSub pubsub,
-    ICacheManager cacheManager) : IRequestHandler<AddRoleCommand>
+    ICacheManager cacheManager) : ICommandHandler<AddRoleCommand>
 {
-    public async Task Handle(AddRoleCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(AddRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -41,7 +41,7 @@ public class AddRoleCommandHandler(
             result = await JoinTenantAndRetryAsync(request, cancellationToken);
 
         if (result == RoleAssignmentResult.NothingToDo)
-            return;
+            return Unit.Value;
 
         // La cuenta que el sistema desactivó porque no le quedaba nada vuelve a entrar en cuanto tiene un papel: sin esto,
         // un arrendatario que firma un contrato nuevo tendría el rol y no podría iniciar sesión.
@@ -58,6 +58,8 @@ public class AddRoleCommandHandler(
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 
     /// <summary>

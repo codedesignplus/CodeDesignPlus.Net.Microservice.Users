@@ -74,7 +74,7 @@ public class RemovePurgedTenantCommandHandlerTest
             .ThrowsAsync(new InvalidOperationException("Service Bus is down"));
 
         // Act
-        await Assert.ThrowsAsync<InvalidOperationException>(() => handler.Handle(new RemovePurgedTenantCommand(Purged), CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(async () => await handler.Handle(new RemovePurgedTenantCommand(Purged), CancellationToken.None));
 
         // Assert
         repositoryMock.Verify(r => r.RemoveTenantAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);

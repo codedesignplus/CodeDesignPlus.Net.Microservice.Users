@@ -42,7 +42,7 @@ public class DocumentCheckDigitTest
         var handler = new CreateUserCommandHandler(repository.Object, pubSub.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(Domain.Errors.DocumentCheckDigitIsMissing.GetCode(), exception.Code);
@@ -57,7 +57,7 @@ public class DocumentCheckDigitTest
         var handler = new CreateUserCommandHandler(repository.Object, pubSub.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(Domain.Errors.DocumentCheckDigitMayBeAttached.GetCode(), exception.Code);
@@ -88,7 +88,7 @@ public class DocumentCheckDigitTest
         var handler = new UpdateUserCommandHandler(repository.Object, userContext.Object, pubSub.Object, cache.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(Domain.Errors.DocumentCheckDigitDoesNotMatch.GetCode(), exception.Code);
@@ -106,7 +106,7 @@ public class DocumentCheckDigitTest
         var handler = new UpdateProfileCommandHandler(repository.Object, userContext.Object, pubSub.Object, cache.Object, Configured);
 
         // Act
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         // Assert
         Assert.Equal(Domain.Errors.DocumentCheckDigitIsMissing.GetCode(), exception.Code);

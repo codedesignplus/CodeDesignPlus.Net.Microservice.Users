@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateProfile;
 
-public class UpdateProfileCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager, IOptions<UserDocumentOptions> documentOptions) : IRequestHandler<UpdateProfileCommand>
+public class UpdateProfileCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager, IOptions<UserDocumentOptions> documentOptions) : ICommandHandler<UpdateProfileCommand>
 {
-    public async Task Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
         
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
@@ -21,5 +21,7 @@ public class UpdateProfileCommandHandler(IUserRepository repository, IUserContex
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

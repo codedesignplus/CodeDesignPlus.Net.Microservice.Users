@@ -230,7 +230,7 @@ public class UserControllerTest
 
         mediatorMock
             .Setup(m => m.Send(It.IsAny<RemoveTenantCommand>(), cancellationToken))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(Unit.Value);
 
         // Act
         var result = await controller.RemoveTenant(userId, tenantId, cancellationToken);
@@ -281,7 +281,7 @@ public class UserControllerTest
 
         mediatorMock
             .Setup(m => m.Send(It.IsAny<RemoveRoleCommand>(), cancellationToken))
-            .Returns(Task.CompletedTask);
+            .ReturnsAsync(Unit.Value);
 
         // Act
         var result = await controller.RemoveRole(userId, role, Guid.NewGuid(), cancellationToken);

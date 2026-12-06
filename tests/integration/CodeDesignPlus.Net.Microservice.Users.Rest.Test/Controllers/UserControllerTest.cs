@@ -1,18 +1,10 @@
 using System;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
-using NodaTime.Serialization.SystemTextJson;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Rest.Test.Controllers;
 
 public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Program>>
 {
-    
-    private readonly System.Text.Json.JsonSerializerOptions options = new System.Text.Json.JsonSerializerOptions()
-    {
-        PropertyNamingPolicy = System.Text.Json.JsonNamingPolicy.CamelCase,
-    }.ConfigureForNodaTime(DateTimeZoneProviders.Tzdb);
-
-
     public UserControllerTest(Server<Program> server) : base(server)
     {
         server.InMemoryCollection = (x) =>
@@ -40,7 +32,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
 
         var json = await response.Content.ReadAsStringAsync();
 
-        var users = System.Text.Json.JsonSerializer.Deserialize<Pagination<UserDto>>(json, this.options);
+        var users = JsonSerializer.Deserialize<Pagination<UserDto>>(json);
 
         Assert.NotNull(users);
         Assert.NotEmpty(users.Data);
@@ -60,7 +52,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
 
 
-        var user = System.Text.Json.JsonSerializer.Deserialize<UserDto>(json, this.options);
+        var user = JsonSerializer.Deserialize<UserDto>(json);
 
         Assert.NotNull(user);
         Assert.Equal(userCreated.Id, user.Id);
@@ -84,7 +76,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Email = "joe@fake.com"
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -119,7 +111,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             IsActive = true,
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -153,7 +145,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             }
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -190,7 +182,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             }
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -232,7 +224,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Role = Administrador
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -269,7 +261,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Role = Administrador
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -313,7 +305,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Email = ["fake@fake.com"]
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -359,7 +351,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             OfficeLocation = "HQ"
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -426,7 +418,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Job = dataJob
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -485,7 +477,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Email = "joe@fake.com"
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 
@@ -500,7 +492,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
 
         var json = await response.Content.ReadAsStringAsync();
 
-        return System.Text.Json.JsonSerializer.Deserialize<UserDto>(json, this.options)!;
+        return JsonSerializer.Deserialize<UserDto>(json)!;
     }
 
     private static readonly Guid Copropiedad = Guid.Parse("20d2459d-674e-476e-adb4-dcb0f7a224fa");
@@ -517,7 +509,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
             Tenant = new TenantDto() { Id = Copropiedad, Name = "Malpelo XXI" }
         };
 
-        var json = System.Text.Json.JsonSerializer.Serialize(data, this.options);
+        var json = JsonSerializer.Serialize(data);
 
         var content = new StringContent(json, Encoding.UTF8, "application/json");
 

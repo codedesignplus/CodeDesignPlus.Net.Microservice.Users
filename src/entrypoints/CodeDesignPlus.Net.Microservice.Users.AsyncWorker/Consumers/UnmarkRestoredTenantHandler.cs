@@ -1,6 +1,6 @@
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.SetTenantPurgeAfter;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Consumers;
 
@@ -12,6 +12,6 @@ public class UnmarkRestoredTenantHandler(IMediator mediator) : IEventHandler<Ten
 {
     public Task HandleAsync(TenantRestoredDomainEvent data, CancellationToken token)
     {
-        return mediator.Send(new SetTenantPurgeAfterCommand(data.AggregateId, null), token);
+        return mediator.Send(new SetTenantPurgeAfterCommand(data.AggregateId, null), token).AsTask();
     }
 }

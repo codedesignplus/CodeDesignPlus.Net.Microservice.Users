@@ -5,7 +5,7 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Users.Domain.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
 using FailedEvent = CodeDesignPlus.Net.Microservice.Users.Domain.DomainEvents.UserProvisioningFailedForOrderDomainEvent;

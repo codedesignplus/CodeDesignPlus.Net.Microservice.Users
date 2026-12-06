@@ -10,7 +10,7 @@
 /// <param name="KeepAccount">
 /// Si al usuario no le queda nada, desactiva la cuenta en vez de borrarla. Por omisión se borra, como siempre.
 /// </param>
-public record RemoveRoleCommand(Guid Id, Guid TenantId, Guid Role, Guid IdUser, bool KeepAccount = false) : IRequest;
+public record RemoveRoleCommand(Guid Id, Guid TenantId, Guid Role, Guid IdUser, bool KeepAccount = false) : ICommand;
 
 public class Validator : AbstractValidator<RemoveRoleCommand>
 {

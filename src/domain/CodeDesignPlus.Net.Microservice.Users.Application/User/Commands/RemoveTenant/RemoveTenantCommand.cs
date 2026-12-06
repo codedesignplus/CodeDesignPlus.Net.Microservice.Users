@@ -1,7 +1,7 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveTenant;
 
 
-public record RemoveTenantCommand(Guid Id, Guid IdTenant) : IRequest;
+public record RemoveTenantCommand(Guid Id, Guid IdTenant) : ICommand;
 
 public class Validator : AbstractValidator<RemoveTenantCommand>
 {

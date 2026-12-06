@@ -45,8 +45,8 @@ public class AsignacionSimultaneaDeRolesTest
         var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
 
         await Task.WhenAll(
-            handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None),
-            handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Residente, Usuario), CancellationToken.None));
+            handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask(),
+            handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Residente, Usuario), CancellationToken.None).AsTask());
 
         Assert.Equal(2, doc.Roles.Count);
         Assert.Contains(Propietario, doc.Roles);
@@ -69,8 +69,8 @@ public class AsignacionSimultaneaDeRolesTest
 
         var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
 
-        await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None);
-        await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None);
+        await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask();
+        await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask();
 
         Assert.Single(doc.Roles);
         Assert.Single(eventos.OfType<RoleAddedToUserDomainEvent>());

@@ -23,7 +23,7 @@ public class AddRoleCommandHandlerTest
         var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(null!, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
 
         Assert.Equal(Errors.InvalidRequest.GetMessage(), exception.Message);
         Assert.Equal(Errors.InvalidRequest.GetCode(), exception.Code);
@@ -48,7 +48,7 @@ public class AddRoleCommandHandlerTest
             .ReturnsAsync((UserAggregate)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         Assert.Equal(Errors.UserNotFound.GetMessage(), exception.Message);
         Assert.Equal(Errors.UserNotFound.GetCode(), exception.Code);
@@ -159,7 +159,7 @@ public class AddRoleCommandHandlerTest
             .ReturnsAsync((CodeDesignPlus.Net.Security.Abstractions.Models.Tenant)null!);
 
         // Act & Assert
-        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => handler.Handle(command, CancellationToken.None));
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
 
         Assert.Equal(Errors.TenantCouldNotBeResolved.GetCode(), exception.Code);
 

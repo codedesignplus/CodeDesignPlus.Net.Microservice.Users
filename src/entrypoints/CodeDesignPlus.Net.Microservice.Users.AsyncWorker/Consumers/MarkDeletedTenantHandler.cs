@@ -1,6 +1,6 @@
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.SetTenantPurgeAfter;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
-using MediatR;
+using Mediator;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Consumers;
 
@@ -16,6 +16,6 @@ public class MarkDeletedTenantHandler(IMediator mediator) : IEventHandler<Tenant
         // Sin fecha, el evento viene de un ms-tenants que borraba en el acto: ya está purgada.
         var purgeAfter = data.PurgeAfter ?? data.OccurredAt;
 
-        return mediator.Send(new SetTenantPurgeAfterCommand(data.AggregateId, purgeAfter), token);
+        return mediator.Send(new SetTenantPurgeAfterCommand(data.AggregateId, purgeAfter), token).AsTask();
     }
 }

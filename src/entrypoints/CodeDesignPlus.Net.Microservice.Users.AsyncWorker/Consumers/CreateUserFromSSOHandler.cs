@@ -1,7 +1,7 @@
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.CreateUser;
 using CodeDesignPlus.Net.Microservice.Users.AsyncWorker.DomainEvents;
 using CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
-using MediatR;
+using Mediator;
 using Microsoft.Extensions.Logging;
 
 namespace CodeDesignPlus.Net.Microservice.Users.AsyncWorker.Consumers;

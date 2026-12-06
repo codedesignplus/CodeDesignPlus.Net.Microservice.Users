@@ -6,7 +6,7 @@ global using CodeDesignPlus.Net.ValueObjects.Common;
 global using FluentValidation;
 global using Mapster;
 global using MapsterMapper;
-global using MediatR;
+global using Mediator;
 global using C = CodeDesignPlus.Net.Core.Abstractions.Models.Criteria;
 global using CodeDesignPlus.Net.Core.Abstractions;
 global using CodeDesignPlus.Net.Serializers;

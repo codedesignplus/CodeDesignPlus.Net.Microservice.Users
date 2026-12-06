@@ -2,9 +2,9 @@ using CodeDesignPlus.Net.Microservice.Users.Domain.DomainEvents;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveRole;
 
-public class RemoveRoleCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<RemoveRoleCommand>
+public class RemoveRoleCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveRoleCommand>
 {
-    public async Task Handle(RemoveRoleCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RemoveRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,7 +20,7 @@ public class RemoveRoleCommandHandler(IUserRepository repository, IPubSub pubsub
         // nada que perder alli. Tratarlo como fallo llenaria la cola de descartes con revocaciones que ya
         // estaban cumplidas.
         if (result is RoleAssignmentResult.NothingToDo or RoleAssignmentResult.TenantNotFound)
-            return;
+            return Unit.Value;
 
         // Se relee despues de escribir, no antes: lo que importa es como quedo el usuario, y el agregado
         // que se leyo al principio todavia tiene el rol puesto.
@@ -40,6 +40,8 @@ public class RemoveRoleCommandHandler(IUserRepository repository, IPubSub pubsub
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 
     /// <summary>

@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdatePicture;
 
-public class UpdatePictureCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<UpdatePictureCommand>
+public class UpdatePictureCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdatePictureCommand>
 {
-    public async Task Handle(UpdatePictureCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdatePictureCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class UpdatePictureCommandHandler(IUserRepository repository, IUserContex
 
         if (exist)
             await cacheManager.RemoveAsync(request.UserId.ToString());
+
+        return Unit.Value;
     }
 }

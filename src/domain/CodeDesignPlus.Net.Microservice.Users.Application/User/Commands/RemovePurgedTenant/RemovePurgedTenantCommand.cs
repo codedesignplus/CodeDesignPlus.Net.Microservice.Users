@@ -4,7 +4,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.Remove
 /// Retira una copropiedad purgada a todos sus miembros, con sus roles.
 /// </summary>
 /// <param name="TenantId">La copropiedad purgada.</param>
-public record RemovePurgedTenantCommand(Guid TenantId) : IRequest;
+public record RemovePurgedTenantCommand(Guid TenantId) : ICommand;
 
 public class Validator : AbstractValidator<RemovePurgedTenantCommand>
 {

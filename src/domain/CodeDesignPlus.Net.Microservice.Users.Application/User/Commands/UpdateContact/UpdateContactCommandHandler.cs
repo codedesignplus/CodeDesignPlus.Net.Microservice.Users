@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateContact;
 
-public class UpdateContactCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<UpdateContactCommand>
+public class UpdateContactCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateContactCommand>
 {
-    public async Task Handle(UpdateContactCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateContactCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class UpdateContactCommandHandler(IUserRepository repository, IUserContex
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

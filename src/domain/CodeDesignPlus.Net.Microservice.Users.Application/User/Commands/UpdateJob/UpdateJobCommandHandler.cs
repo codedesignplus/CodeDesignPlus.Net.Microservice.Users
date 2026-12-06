@@ -1,8 +1,8 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateJob;
 
-public class UpdateJobCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<UpdateJobCommand>
+public class UpdateJobCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateJobCommand>
 {
-    public async Task Handle(UpdateJobCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(UpdateJobCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -20,5 +20,7 @@ public class UpdateJobCommandHandler(IUserRepository repository, IUserContext us
 
         if (exist)
             await cacheManager.RemoveAsync(request.Id.ToString());
+
+        return Unit.Value;
     }
 }

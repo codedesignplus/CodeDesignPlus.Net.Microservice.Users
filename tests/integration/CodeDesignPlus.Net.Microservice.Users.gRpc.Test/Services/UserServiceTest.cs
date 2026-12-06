@@ -4,7 +4,7 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddTenant;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Users.gRpc.Services;
 using Google.Protobuf.WellKnownTypes;
-using MediatR;
+using Mediator;
 using Moq;
 
 namespace CodeDesignPlus.Net.Microservice.Users.gRpc.Test.Services;

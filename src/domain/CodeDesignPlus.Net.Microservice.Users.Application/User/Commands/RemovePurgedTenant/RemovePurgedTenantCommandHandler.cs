@@ -9,9 +9,9 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.Remove
 /// miembro. Asi el reintento lo vuelve a encontrar y vuelve a publicar; retirar de un grupo a quien ya no esta
 /// es inofensivo.
 /// </remarks>
-public class RemovePurgedTenantCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<RemovePurgedTenantCommand>
+public class RemovePurgedTenantCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemovePurgedTenantCommand>
 {
-    public async Task Handle(RemovePurgedTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(RemovePurgedTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -32,5 +32,7 @@ public class RemovePurgedTenantCommandHandler(IUserRepository repository, IPubSu
                 await cacheManager.RemoveAsync(member.Id.ToString());
             }
         }
+
+        return Unit.Value;
     }
 }

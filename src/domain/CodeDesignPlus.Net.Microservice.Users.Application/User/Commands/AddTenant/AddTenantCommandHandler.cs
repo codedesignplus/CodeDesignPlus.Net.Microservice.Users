@@ -3,9 +3,9 @@ using CodeDesignPlus.Net.Microservice.Users.Domain.Entities;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddTenant;
 
-public class AddTenantCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : IRequestHandler<AddTenantCommand>
+public class AddTenantCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<AddTenantCommand>
 {
-    public async Task Handle(AddTenantCommand request, CancellationToken cancellationToken)
+    public async ValueTask<Unit> Handle(AddTenantCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
@@ -18,7 +18,7 @@ public class AddTenantCommandHandler(IUserRepository repository, IPubSub pubsub,
         var added = await repository.AddTenantAsync(request.UserId, tenant, request.UserId, cancellationToken);
 
         if (!added)
-            return;
+            return Unit.Value;
 
         await pubsub.PublishAsync(
             [TenantAddedDomainEvent.Create(aggregate.Id, aggregate.DisplayName, aggregate.Email, tenant, request.ByPurchase)],
@@ -28,5 +28,7 @@ public class AddTenantCommandHandler(IUserRepository repository, IPubSub pubsub,
 
         if (exist)
             await cacheManager.RemoveAsync(request.UserId.ToString());
+
+        return Unit.Value;
     }
 }
