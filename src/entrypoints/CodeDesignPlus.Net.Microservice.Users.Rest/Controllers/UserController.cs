@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdatePicture;
 using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
@@ -17,6 +18,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Rest.Controllers;
 /// <param name="user">The user who makes the request.</param>
 [Route("api/[controller]")]
 [ApiController]
+[Description("Usuarios")]
 public class UserController(IMediator mediator, IMapper mapper, IUserContext user) : ControllerBase
 {
     /// <summary>
@@ -30,6 +32,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>A page of users.</returns>
     [HttpGet]
+    [Description("Consultar los usuarios")]
     [ProducesResponseType<Pagination<UserDto>>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUsers([FromQuery] C.Criteria criteria, CancellationToken cancellationToken)
     {
@@ -45,6 +48,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user.</returns>
     [HttpGet("{id}")]
+    [Description("Consultar un usuario por id")]
     [ProducesResponseType<UserDto>(StatusCodes.Status200OK)]
     public async Task<IActionResult> GetUserById(Guid id, CancellationToken cancellationToken)
     {
@@ -64,6 +68,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was created.</returns>
     [HttpPost]
+    [Description("Crear un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> CreateUser([FromBody] CreateUserDto data, CancellationToken cancellationToken)
     {
@@ -83,6 +88,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was updated.</returns>
     [HttpPut("{id}")]
+    [Description("Actualizar un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDto data, CancellationToken cancellationToken)
     {
@@ -100,6 +106,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was deleted.</returns>
     [HttpDelete("{id}")]
+    [Description("Eliminar un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> DeleteUser(Guid id, CancellationToken cancellationToken)
     {
@@ -119,6 +126,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was added to the residential complex.</returns>
     [HttpPost("{id}/tenant")]
+    [Description("Agregar un usuario a una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddTenant(Guid id, [FromBody] AddTenantDto data, CancellationToken cancellationToken)
     {
@@ -140,6 +148,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The user was removed from the residential complex.</returns>
     [HttpDelete("{id}/tenant/{idTenant}")]
+    [Description("Quitar un usuario de una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveTenant(Guid id, Guid idTenant, CancellationToken cancellationToken)
     {
@@ -162,6 +171,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role was given.</returns>
     [HttpPost("{id}/role")]
+    [Description("Asignar un rol a un usuario en una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> AddRole(Guid id, [FromBody] AddRoleDto data, CancellationToken cancellationToken)
     {
@@ -185,6 +195,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The role was removed.</returns>
     [HttpDelete("{id}/role/{role}/tenant/{tenantId}")]
+    [Description("Quitar un rol a un usuario en una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> RemoveRole(Guid id, Guid role, Guid tenantId, CancellationToken cancellationToken)
     {
@@ -205,6 +216,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The contact information was updated.</returns>
     [HttpPatch("{id}/contact")]
+    [Description("Actualizar la información de contacto de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateContact(Guid id, [FromBody] UpdateContactDto data, CancellationToken cancellationToken)
     {
@@ -223,6 +235,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The job information was updated.</returns>
     [HttpPatch("{id}/job")]
+    [Description("Actualizar la información laboral de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateJob(Guid id, [FromBody] UpdateJobDto data, CancellationToken cancellationToken)
     {
@@ -244,6 +257,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The profile was updated.</returns>
     [HttpPut("{id}/profile")]
+    [Description("Actualizar el perfil de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
@@ -265,6 +279,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <param name="cancellationToken">Cancellation token.</param>
     /// <returns>The picture was set.</returns>
     [HttpPatch("{id}/picture")]
+    [Description("Cambiar la foto de perfil de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
     public async Task<IActionResult> UpdatePicture(Guid id, [FromBody] UpdatePictureDto data, CancellationToken cancellationToken)
     {
