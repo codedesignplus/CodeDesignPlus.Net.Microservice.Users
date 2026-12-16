@@ -1,8 +1,10 @@
 using CodeDesignPlus.Net.Cache.Abstractions;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.CreateUser;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.FindOrCreateUser;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateProfile;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateUser;
 using Microsoft.Extensions.Configuration;
+using Mediator;
 using Microsoft.Extensions.Options;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Application.Test.User.Commands;
@@ -169,9 +171,53 @@ public class DocumentCheckDigitTest
     [Theory]
     [InlineData("CodeDesignPlus.Net.Microservice.Users.Rest")]
     [InlineData("CodeDesignPlus.Net.Microservice.Users.AsyncWorker")]
+    [InlineData("CodeDesignPlus.Net.Microservice.Users.gRpc")]
     public void Appsettings_UserDocument_IsTheSharedDeployedValue(string entrypoint)
     {
+        // Act
+        var options = EntrypointOptions(entrypoint);
+
+        // Assert
+        Assert.NotNull(options);
+        Assert.True(new UserDocumentOptionsValidator().Validate(null, options).Succeeded);
+        Assert.Equal(["31"], options.CheckDigitDocumentTypes);
+        Assert.Equal([3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71], options.CheckDigitWeights);
+    }
+
+    /// <summary>
+    /// Every entrypoint that creates users has to carry the rule: the gRPC one shipped without the section and took
+    /// 900123456-3 when its digit is 8 (pendings/748). Goes through <see cref="FindOrCreateUserCommandHandler"/> as the
+    /// call does, with the options each entrypoint really deploys.
+    /// </summary>
+    [Theory]
+    [InlineData("CodeDesignPlus.Net.Microservice.Users.Rest")]
+    [InlineData("CodeDesignPlus.Net.Microservice.Users.AsyncWorker")]
+    [InlineData("CodeDesignPlus.Net.Microservice.Users.gRpc")]
+    public async Task FindOrCreateUser_TaxIdWithWrongCheckDigit_ThrowsWithTheEntrypointConfiguration(string entrypoint)
+    {
         // Arrange
+        var tenant = Guid.NewGuid();
+        var create = new CreateUserCommandHandler(repository.Object, pubSub.Object, Microsoft.Extensions.Options.Options.Create(EntrypointOptions(entrypoint)));
+        var sender = new Mock<ISender>();
+        var tenants = new Mock<ITenantDirectory>();
+
+        sender.Setup(x => x.Send(It.IsAny<ICommand<Unit>>(), It.IsAny<CancellationToken>()))
+            .Returns<ICommand<Unit>, CancellationToken>((command, token) => command is CreateUserCommand createUser ? create.Handle(createUser, token) : ValueTask.FromResult(Unit.Value));
+        tenants.Setup(x => x.GetSnapshotAsync(tenant, It.IsAny<CancellationToken>())).ReturnsAsync(new CodeDesignPlus.Net.Security.Abstractions.Models.Tenant { Id = tenant, Name = "Conjunto Las Acacias" });
+
+        var command = new FindOrCreateUserCommand(Guid.NewGuid(), "Constructora Andina", "S.A.S.", "Constructora Andina S.A.S.", "obras@andina.co", "+573001234567", "900123456-3", TaxId, tenant);
+        var handler = new FindOrCreateUserCommandHandler(sender.Object, repository.Object, tenants.Object);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
+
+        // Assert
+        Assert.Equal(Domain.Errors.DocumentCheckDigitDoesNotMatch.GetCode(), exception.Code);
+        repository.Verify(x => x.CreateIfAbsentAsync(It.IsAny<UserAggregate>(), It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    private static UserDocumentOptions EntrypointOptions(string entrypoint)
+    {
         var directory = new DirectoryInfo(AppContext.BaseDirectory);
 
         while (directory is not null && !File.Exists(Path.Combine(directory.FullName, "CodeDesignPlus.Net.Microservice.Users.sln")))
@@ -181,14 +227,7 @@ public class DocumentCheckDigitTest
 
         var configuration = new ConfigurationBuilder().AddJsonFile(Path.Combine(directory!.FullName, "src", "entrypoints", entrypoint, "appsettings.json")).Build();
 
-        // Act
-        var options = configuration.GetSection(UserDocumentOptions.Section).Get<UserDocumentOptions>();
-
-        // Assert
-        Assert.NotNull(options);
-        Assert.True(new UserDocumentOptionsValidator().Validate(null, options).Succeeded);
-        Assert.Equal(["31"], options.CheckDigitDocumentTypes);
-        Assert.Equal([3, 7, 13, 17, 19, 23, 29, 37, 41, 43, 47, 53, 59, 67, 71], options.CheckDigitWeights);
+        return configuration.GetSection(UserDocumentOptions.Section).Get<UserDocumentOptions>() ?? new UserDocumentOptions();
     }
 
     private UserAggregate ExistingUser()
