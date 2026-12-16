@@ -1,6 +1,7 @@
-﻿using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddRole;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddRole;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddTenant;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.DeleteReleasedUser;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.FindOrCreateUser;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveRole;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetUsersById;
 using Google.Protobuf.WellKnownTypes;
@@ -144,6 +145,64 @@ public class UserService(IMediator mediator) : Users.UsersBase
             roles.Roles.AddRange(tenant.Roles.Select(x => x.ToString()));
 
             response.Tenants.Add(roles);
+        }
+
+        return response;
+    }
+
+    /// <summary>
+    /// Busca la cuenta de una persona por su correo y, si no hay, la crea y la asocia al tenant.
+    /// </summary>
+    /// <remarks>
+    /// Un rechazo de negocio (la cuenta la desactivó un administrador, un documento inválido) o un pedido incompleto no son
+    /// un error de la llamada: van en la respuesta con su código y su mensaje en cada idioma, y quien llama no los
+    /// reintenta. Lo que sí puede salir bien al reintentar —el tenant que el directorio todavía no conoce, una base que no
+    /// contesta— sale como error de la llamada, con <see cref="StatusCode.Unavailable"/> en el primer caso.
+    /// </remarks>
+    /// <param name="request">La persona y el tenant.</param>
+    /// <param name="context">El contexto de la llamada.</param>
+    /// <returns>La cuenta que quedó, o el rechazo.</returns>
+    public override async Task<FindOrCreateUserResponse> FindOrCreateUser(FindOrCreateUserRequest request, ServerCallContext context)
+    {
+        if (!Guid.TryParse(request.Id, out Guid id) || !Guid.TryParse(request.Tenant, out Guid tenant) || !Guid.TryParse(request.DocumentType?.Id, out Guid documentTypeId))
+        {
+            return Rejected(Application.Errors.UserCreationRequestIsInvalid);
+        }
+
+        var documentType = new Domain.ValueObjects.DocumentType(documentTypeId, request.DocumentType!.Value, request.DocumentType.Code);
+        var command = new FindOrCreateUserCommand(id, request.FirstName, request.LastName, request.DisplayName, request.Email, request.Phone, request.DocumentNumber, documentType, tenant);
+
+        try
+        {
+            var result = await mediator.Send(command, context.CancellationToken);
+
+            return new FindOrCreateUserResponse { UserId = result.UserId.ToString(), FirstName = result.FirstName, LastName = result.LastName, Email = result.Email, Reused = result.Reused };
+        }
+        catch (CodeDesignPlusException exception) when (exception.Code == Application.Errors.TenantCouldNotBeResolved.GetCode())
+        {
+            // El directorio todavía no conoce el tenant: es cuestión de tiempo, no del pedido.
+            throw new RpcException(new Status(StatusCode.Unavailable, exception.Message));
+        }
+        catch (CodeDesignPlusException exception) when (exception.IsBusinessError)
+        {
+            return Rejected(exception.Error ?? new Error(exception.Code));
+        }
+        catch (ValidationException)
+        {
+            return Rejected(Application.Errors.UserCreationRequestIsInvalid);
+        }
+    }
+
+    /// <summary>
+    /// La respuesta de un rechazo, con el mensaje en cada idioma del catálogo.
+    /// </summary>
+    private static FindOrCreateUserResponse Rejected(Error error)
+    {
+        var response = new FindOrCreateUserResponse { ErrorCode = error.Code };
+
+        foreach (var language in ErrorCatalog.Languages)
+        {
+            response.ErrorMessages[language] = error.GetMessage(language);
         }
 
         return response;

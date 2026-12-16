@@ -40,7 +40,7 @@ public class UserServiceTest : ServerBase<Program>
         var nameTenant = "Tenant 1";
         var userClient = new Users.UsersClient(Channel);
 
-        var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
+        var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new CodeDesignPlus.Net.Microservice.Users.Domain.ValueObjects.DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 
         var repository = Services.GetRequiredService<IUserRepository>();
 
@@ -73,7 +73,7 @@ public class UserServiceTest : ServerBase<Program>
         var tenantId = Guid.NewGuid();
         var userClient = new Users.UsersClient(Channel);
 
-        var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
+        var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new CodeDesignPlus.Net.Microservice.Users.Domain.ValueObjects.DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 
         // The residential complex first: a role hangs from it, and giving one to a user who does not belong is rejected.
         aggregate.AddTenant(tenantId, "Malpelo XXI", aggregate.Id);

@@ -30,13 +30,13 @@ public class Errors: IErrorCodes
     public static readonly Error UserEmailAlreadyExists = new("205");
 
     /// <summary>
-    /// El correo es de una cuenta que desactivó un administrador: no se reutiliza ni se crea otra con él (pendings/748,
-    /// la misma regla de la pantalla al invitar, pendings/744).
+    /// El correo es de una cuenta que desactivó un administrador: no se reutiliza ni se crea otra con él (la misma regla de
+    /// la pantalla al invitar, pendings/744).
     /// </summary>
     public static readonly Error UserEmailBelongsToDeactivatedAccount = new("206");
 
     /// <summary>
-    /// El pedido de alta por mensajes no trae lo que pide el formulario (pendings/748).
+    /// El pedido de buscar o crear un usuario no trae lo que pide el formulario.
     /// </summary>
     public static readonly Error UserCreationRequestIsInvalid = new("207");
 }
