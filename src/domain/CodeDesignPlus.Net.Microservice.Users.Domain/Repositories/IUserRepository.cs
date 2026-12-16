@@ -100,6 +100,18 @@ public interface IUserRepository : IRepositoryBase
     Task<bool> ExistsByEmailAsync(string email, CancellationToken cancellationToken);
 
     /// <summary>
+    /// El usuario con ese correo, sin distinguir mayúsculas ni espacios alrededor, o nulo si no hay (pendings/748).
+    /// </summary>
+    /// <remarks>
+    /// Es la búsqueda por correo de la pantalla al invitar a alguien: un correo que ya tiene cuenta reutiliza esa cuenta en
+    /// vez de crear otra (pendings/215).
+    /// </remarks>
+    /// <param name="email">El correo.</param>
+    /// <param name="cancellationToken">Token de cancelación.</param>
+    /// <returns>El usuario, o nulo.</returns>
+    Task<UserAggregate?> FindByEmailAsync(string email, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Una pagina de los usuarios vivos para la foto que pide una copia al arrancar, en orden estable por id.
     /// </summary>
     /// <remarks>

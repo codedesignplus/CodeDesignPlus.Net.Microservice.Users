@@ -6,6 +6,8 @@
     "202": "The user already exists.",
     "203": "The user was not found.",
     "204": "The tenant of the role could not be resolved.",
-    "205": "There is already a user with that email: search for them and reuse their account."
+    "205": "There is already a user with that email: search for them and reuse their account.",
+    "206": "The email \"{0}\" belongs to a Kappali account that was deactivated by hand and is not reactivated on its own. Ask for it to be activated before registering it.",
+    "207": "The registration request does not bring every field the form asks for: first names, last names, email, phone and document."
   }
 }

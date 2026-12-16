@@ -6,6 +6,8 @@
     "202": "Ese usuario ya existe.",
     "203": "No encontramos ese usuario.",
     "204": "No se pudo resolver la copropiedad del rol.",
-    "205": "Ya hay un usuario con ese correo: búscalo y usa su cuenta."
+    "205": "Ya hay un usuario con ese correo: búscalo y usa su cuenta.",
+    "206": "El correo «{0}» es de una cuenta de Kappali que se desactivó a mano y no se reactiva sola. Pide que la activen antes de registrarla.",
+    "207": "El pedido de alta no trae todos los datos que pide el formulario: nombres, apellidos, correo, teléfono y documento."
   }
 }

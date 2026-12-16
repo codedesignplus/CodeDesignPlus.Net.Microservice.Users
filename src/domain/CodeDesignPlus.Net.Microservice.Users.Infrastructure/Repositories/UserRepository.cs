@@ -158,6 +158,16 @@ public class UserRepository(IServiceProvider serviceProvider, IOptions<MongoOpti
     }
 
     /// <inheritdoc />
+    public async Task<UserAggregate?> FindByEmailAsync(string email, CancellationToken cancellationToken)
+    {
+        // Regex anclada y sin distinguir mayúsculas, como ExistsByEmailAsync: Azure DocumentDB no admite collation.
+        var pattern = new MongoDB.Bson.BsonRegularExpression($"^{System.Text.RegularExpressions.Regex.Escape(email.Trim())}$", "i");
+        var filter = Builders<UserAggregate>.Filter.Regex(x => x.Email, pattern);
+
+        return await GetCollection<UserAggregate>().Find(filter).FirstOrDefaultAsync(cancellationToken);
+    }
+
+    /// <inheritdoc />
     public async Task<bool> CreateIfAbsentAsync(UserAggregate user, CancellationToken cancellationToken)
     {
         try

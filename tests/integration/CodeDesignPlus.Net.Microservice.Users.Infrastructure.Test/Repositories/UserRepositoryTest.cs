@@ -54,6 +54,32 @@ public class UserRepositoryTest
     }
 
     [Fact]
+    public async Task FindByEmailAsync_OtherCaseAndSpaces_FindsTheAccount()
+    {
+        // Arrange
+        var user = await MemberAsync();
+
+        // Act
+        var found = await repository.FindByEmailAsync($"  {user.Email.ToUpperInvariant()} ", CancellationToken.None);
+
+        // Assert
+        Assert.Equal(user.Id, found?.Id);
+    }
+
+    [Fact]
+    public async Task FindByEmailAsync_EmailThatOnlyContainsAnother_FindsNothing()
+    {
+        // Arrange
+        var user = await MemberAsync();
+
+        // Act
+        var found = await repository.FindByEmailAsync(user.Email[1..], CancellationToken.None);
+
+        // Assert
+        Assert.Null(found);
+    }
+
+    [Fact]
     public async Task FindByTenantAsync_OnlyItsMembers_IncludingDeletedUsers()
     {
         // Arrange

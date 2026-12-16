@@ -6,6 +6,8 @@
     "202": "Cet utilisateur existe déjà.",
     "203": "Utilisateur introuvable.",
     "204": "Impossible de déterminer la copropriété du rôle.",
-    "205": "Un utilisateur existe déjà avec cet e-mail : recherchez-le et utilisez son compte."
+    "205": "Un utilisateur existe déjà avec cet e-mail : recherchez-le et utilisez son compte.",
+    "206": "L’adresse « {0} » appartient à un compte Kappali désactivé manuellement, qui ne se réactive pas tout seul. Demandez qu’il soit activé avant de l’inscrire.",
+    "207": "La demande d’inscription ne contient pas toutes les données que demande le formulaire : prénoms, noms, adresse e-mail, téléphone et pièce d’identité."
   }
 }
