@@ -32,4 +32,14 @@ public interface IPlatformAdministratorRolePolicy
     /// <returns>A task that ends when the check passes.</returns>
     /// <exception cref="ForbiddenException">The account is of a platform administrator and the signed-in user is not one.</exception>
     Task EnsureCanChangeAccountAsync(Guid id, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Deactivates the stored account of a platform administrator, unless no other one would be left active. It does nothing to any
+    /// other account. Call it right before saving the change that deletes or deactivates an active account.
+    /// </summary>
+    /// <param name="account">The account about to be deleted or deactivated.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that ends when the account can be deleted or deactivated.</returns>
+    /// <exception cref="CodeDesignPlusException">The account is the last active platform administrator.</exception>
+    Task RetireAsync(UserAggregate account, CancellationToken cancellationToken);
 }

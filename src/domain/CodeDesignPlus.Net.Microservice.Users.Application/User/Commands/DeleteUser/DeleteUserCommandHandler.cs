@@ -12,7 +12,14 @@ public class DeleteUsersCommandHandler(IUserRepository repository, IPlatformAdmi
 
         await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
+        var wasActive = aggregate.IsActive;
+
         aggregate.Delete(user.IdUser);
+
+        if (wasActive)
+        {
+            await rolePolicy.RetireAsync(aggregate, cancellationToken);
+        }
 
         await repository.DeleteAsync<UserAggregate>(aggregate.Id, cancellationToken);
 

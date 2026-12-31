@@ -55,6 +55,19 @@ public sealed class PlatformAdministratorRolePolicy(IUserRepository repository, 
         }
     }
 
+    /// <inheritdoc/>
+    public async Task RetireAsync(UserAggregate account, CancellationToken cancellationToken)
+    {
+        if (!this.HasPlatformAdministratorRole(account))
+        {
+            return;
+        }
+
+        var retired = await repository.DeactivateUnlessLastAsync(account.Id, options.Value.PlatformAdministratorRole, cancellationToken);
+
+        ApplicationGuard.IsFalse(retired, Errors.LastPlatformAdministratorCannotBeRemoved);
+    }
+
     private async Task<bool> IsPlatformAdministratorAsync(Guid id, CancellationToken cancellationToken)
     {
         // Without a signed-in user (a worker, a call between services) there is nobody to ask for.

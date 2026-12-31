@@ -49,4 +49,9 @@ public class Errors: IErrorCodes
     /// La cuenta de un administrador de la plataforma solo la cambia o la borra otro administrador. La API responde 403.
     /// </summary>
     public static readonly Error PlatformAdministratorAccountIsRestricted = new("209");
+
+    /// <summary>
+    /// La plataforma no se queda sin administrador: el ultimo activo no se borra ni se desactiva.
+    /// </summary>
+    public static readonly Error LastPlatformAdministratorCannotBeRemoved = new("210");
 }

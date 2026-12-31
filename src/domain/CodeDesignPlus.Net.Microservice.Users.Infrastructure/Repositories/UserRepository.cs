@@ -6,6 +6,37 @@ public class UserRepository(IServiceProvider serviceProvider, IOptions<MongoOpti
     : RepositoryBase(serviceProvider, mongoOptions, logger), IUserRepository
 {
     /// <inheritdoc/>
+    public async Task<bool> DeactivateUnlessLastAsync(Guid id, Guid role, CancellationToken cancellationToken)
+    {
+        var account = Builders<UserAggregate>.Filter.Eq(x => x.Id, id);
+
+        var others = Builders<UserAggregate>.Filter.Ne(x => x.Id, id)
+            & Builders<UserAggregate>.Filter.Eq(x => x.IsActive, true)
+            & Builders<UserAggregate>.Filter.Eq(x => x.IsDeleted, false)
+            & Builders<UserAggregate>.Filter.AnyEq(x => x.Roles, role.ToString());
+
+        var collection = GetCollection<UserAggregate>();
+
+        // El caso normal del ultimo se rechaza sin haber tocado su cuenta.
+        if (!await collection.Find(others).AnyAsync(cancellationToken))
+        {
+            return false;
+        }
+
+        // Desde aqui sin el token de quien llama: una cancelacion a medias dejaria la cuenta desactivada sin comprobar.
+        await collection.UpdateOneAsync(account, Builders<UserAggregate>.Update.Set(x => x.IsActive, false), cancellationToken: CancellationToken.None);
+
+        if (await collection.Find(others).AnyAsync(CancellationToken.None))
+        {
+            return true;
+        }
+
+        await collection.UpdateOneAsync(account, Builders<UserAggregate>.Update.Set(x => x.IsActive, true), cancellationToken: CancellationToken.None);
+
+        return false;
+    }
+
+    /// <inheritdoc/>
     public Task<RoleAssignmentResult> AddRoleAsync(Guid id, Guid tenantId, Guid role, Guid updatedBy, CancellationToken cancellationToken)
     {
         // AddToSet anade sobre el estado real del documento y no duplica: dos procesos concurrentes anaden

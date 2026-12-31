@@ -10,6 +10,7 @@
     "206": "El correo «{0}» es de una cuenta de Kappali que se desactivó a mano y no se reactiva sola. Pide que la activen antes de registrarla.",
     "207": "El pedido de alta no trae todos los datos que pide el formulario: nombres, apellidos, correo, teléfono y documento.",
     "208": "Solo un administrador de la plataforma puede dar o quitar este rol.",
-    "209": "Solo un administrador de la plataforma puede cambiar esta cuenta."
+    "209": "Solo un administrador de la plataforma puede cambiar esta cuenta.",
+    "210": "Es el único administrador de la plataforma. Nombra otro antes de borrar o desactivar esta cuenta."
   }
 }

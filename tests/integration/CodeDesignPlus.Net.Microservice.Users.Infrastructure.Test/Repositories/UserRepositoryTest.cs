@@ -53,6 +53,78 @@ public class UserRepositoryTest
         return user;
     }
 
+    private async Task<UserAggregate> AdministratorAsync(Guid role, bool isActive = true)
+    {
+        var user = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", $"{Guid.NewGuid():N}@example.com", "3107845123", null, "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), isActive, DocumentCheckDigitRules.None);
+
+        // No operation of the service writes the platform roles: they come stored.
+        typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(user, new[] { role.ToString() });
+
+        await repository.CreateAsync(user, CancellationToken.None);
+
+        return user;
+    }
+
+    private async Task<bool> IsActiveAsync(UserAggregate user)
+    {
+        return (await repository.FindAsync<UserAggregate>(user.Id, CancellationToken.None)).IsActive;
+    }
+
+    [Fact]
+    public async Task DeactivateUnlessLastAsync_AnotherActive_Deactivates()
+    {
+        // Arrange
+        var role = Guid.NewGuid();
+        var user = await AdministratorAsync(role);
+        var other = await AdministratorAsync(role);
+
+        // Act
+        var deactivated = await repository.DeactivateUnlessLastAsync(user.Id, role, CancellationToken.None);
+
+        // Assert
+        Assert.Equal((true, false, true), (deactivated, await IsActiveAsync(user), await IsActiveAsync(other)));
+    }
+
+    [Fact]
+    public async Task DeactivateUnlessLastAsync_TheRestDoNotCount_KeepsItActive()
+    {
+        // Arrange: one is inactive, another has a different platform role and another has the role only in a tenant.
+        var role = Guid.NewGuid();
+        var user = await AdministratorAsync(role);
+        await AdministratorAsync(role, isActive: false);
+        await AdministratorAsync(Guid.NewGuid());
+        var tenant = Guid.NewGuid();
+        var member = await MemberAsync(tenant);
+        await repository.AddRoleAsync(member.Id, tenant, role, Guid.NewGuid(), CancellationToken.None);
+
+        // Act
+        var deactivated = await repository.DeactivateUnlessLastAsync(user.Id, role, CancellationToken.None);
+
+        // Assert
+        Assert.Equal((false, true), (deactivated, await IsActiveAsync(user)));
+    }
+
+    [Fact]
+    public async Task DeactivateUnlessLastAsync_TheOnlyTwoAtOnce_NeverLeavesNone()
+    {
+        for (var round = 0; round < 60; round++)
+        {
+            // Arrange
+            var role = Guid.NewGuid();
+            var first = await AdministratorAsync(role);
+            var second = await AdministratorAsync(role);
+
+            // Act
+            var results = await Task.WhenAll(
+                Task.Run(() => repository.DeactivateUnlessLastAsync(first.Id, role, CancellationToken.None)),
+                Task.Run(() => repository.DeactivateUnlessLastAsync(second.Id, role, CancellationToken.None)));
+
+            // Assert: at least one stays, and each answer matches what was stored.
+            Assert.Contains(false, results);
+            Assert.Equal((!results[0], !results[1]), (await IsActiveAsync(first), await IsActiveAsync(second)));
+        }
+    }
+
     [Fact]
     public async Task FindByEmailAsync_OtherCaseAndSpaces_FindsTheAccount()
     {

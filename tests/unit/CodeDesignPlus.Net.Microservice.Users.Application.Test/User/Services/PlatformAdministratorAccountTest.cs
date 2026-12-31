@@ -43,7 +43,10 @@ public class PlatformAdministratorAccountTest
         }
 
         this.target.AddTenant(TenantId, "Tenant", this.target.Id);
+        this.SetAnotherAdministratorLeft(true);
     }
+
+    public static TheoryData<string> Retirements => ["delete", "update", "profile"];
 
     public static TheoryData<string> Changes => ["delete", "update", "contact", "job", "profile", "picture", "tenant"];
 
@@ -103,6 +106,91 @@ public class PlatformAdministratorAccountTest
         // Assert
         this.VerifyWrites(Times.Once());
         this.repository.Verify(x => x.FindAsync<UserAggregate>(this.caller.Id, It.IsAny<CancellationToken>()), Times.Never);
+    }
+
+    [Theory]
+    [MemberData(nameof(Retirements))]
+    public async Task Retire_LastPlatformAdministrator_IsRejectedEvenForTheAccountItself(string change)
+    {
+        // Arrange
+        MakePlatformAdministrator(this.target);
+        this.context.SetupGet(x => x.IdUser).Returns(this.target.Id);
+        this.SetAnotherAdministratorLeft(false);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => this.RunAsync(change));
+
+        // Assert: a business rule, not a lack of permission.
+        Assert.Equal(Errors.LastPlatformAdministratorCannotBeRemoved.Code, exception.Code);
+        Assert.Equal(Layer.Application, exception.Layer);
+        this.VerifyWrites(Times.Never());
+    }
+
+    [Theory]
+    [MemberData(nameof(Retirements))]
+    public async Task Retire_AnyOtherAccount_DoesNotLookForAdministrators(string change)
+    {
+        // Arrange
+        this.SetAnotherAdministratorLeft(false);
+
+        // Act
+        await this.RunAsync(change);
+
+        // Assert
+        this.VerifyWrites(Times.Once());
+        this.VerifyRetired(Times.Never());
+    }
+
+    [Theory]
+    [InlineData("update")]
+    [InlineData("profile")]
+    [InlineData("contact")]
+    [InlineData("job")]
+    [InlineData("picture")]
+    public async Task Edit_LastPlatformAdministratorStaysActive_Applies(string change)
+    {
+        // Arrange
+        MakePlatformAdministrator(this.target);
+        this.context.SetupGet(x => x.IdUser).Returns(this.target.Id);
+        this.SetAnotherAdministratorLeft(false);
+
+        // Act
+        await this.RunAsync(change, isActive: true);
+
+        // Assert
+        this.VerifyWrites(Times.Once());
+        this.VerifyRetired(Times.Never());
+    }
+
+    [Theory]
+    [MemberData(nameof(Retirements))]
+    public async Task Retire_AccountAlreadyInactive_IsAllowed(string change)
+    {
+        // Arrange: it no longer counts as an administrator.
+        MakePlatformAdministrator(this.target);
+        MakePlatformAdministrator(this.caller);
+        this.target.Release(this.target.Id);
+        this.SetAnotherAdministratorLeft(false);
+
+        // Act
+        await this.RunAsync(change);
+
+        // Assert
+        this.VerifyWrites(Times.Once());
+    }
+
+    [Theory]
+    [InlineData("update")]
+    [InlineData("profile")]
+    public async Task Retire_InvalidData_DoesNotDeactivateTheStoredAccount(string change)
+    {
+        // Arrange
+        MakePlatformAdministrator(this.target);
+        MakePlatformAdministrator(this.caller);
+
+        // Act & Assert
+        await Assert.ThrowsAsync<CodeDesignPlusException>(() => this.RunAsync(change, firstName: string.Empty));
+        this.VerifyRetired(Times.Never());
     }
 
     [Fact]
@@ -204,7 +292,17 @@ public class PlatformAdministratorAccountTest
         return new PlatformAdministratorRolePolicy(this.repository.Object, this.context.Object, Microsoft.Extensions.Options.Options.Create(new RoleAssignmentOptions { AdministrationRole = Administration, PlatformAdministratorRole = PlatformAdministrator }));
     }
 
-    private async Task RunAsync(string change)
+    private void SetAnotherAdministratorLeft(bool left)
+    {
+        this.repository.Setup(x => x.DeactivateUnlessLastAsync(this.target.Id, PlatformAdministrator, It.IsAny<CancellationToken>())).ReturnsAsync(left);
+    }
+
+    private void VerifyRetired(Times times)
+    {
+        this.repository.Verify(x => x.DeactivateUnlessLastAsync(It.IsAny<Guid>(), It.IsAny<Guid>(), It.IsAny<CancellationToken>()), times);
+    }
+
+    private async Task RunAsync(string change, bool isActive = false, string firstName = "Jane")
     {
         var id = this.target.Id;
         var repo = this.repository.Object;
@@ -221,7 +319,7 @@ public class PlatformAdministratorAccountTest
                 await new DeleteUsersCommandHandler(repo, policy, user, pubsub, cache).Handle(new DeleteUserCommand(id), token);
                 break;
             case "update":
-                await new UpdateUserCommandHandler(repo, policy, user, pubsub, cache, documents).Handle(new UpdateUserCommand(id, "Jane", "Doe", "Jane Doe", "jane@fake.com", "1234567890", "1234567890", Citizenship, false), token);
+                await new UpdateUserCommandHandler(repo, policy, user, pubsub, cache, documents).Handle(new UpdateUserCommand(id, firstName, "Doe", "Jane Doe", "jane@fake.com", "1234567890", "1234567890", Citizenship, isActive), token);
                 break;
             case "contact":
                 await new UpdateContactCommandHandler(repo, policy, user, pubsub, cache).Handle(new UpdateContactCommand(id, "Street 1", "City", "State", "Country", "110111", "1234567890", ["jane@fake.com"]), token);
@@ -230,7 +328,7 @@ public class PlatformAdministratorAccountTest
                 await new UpdateJobCommandHandler(repo, policy, user, pubsub, cache).Handle(new UpdateJobCommand(id, "Job", "Company", "Department", "1", "Type", SystemClock.Instance.GetCurrentInstant(), "Office"), token);
                 break;
             case "profile":
-                await new UpdateProfileCommandHandler(repo, policy, user, pubsub, cache, documents).Handle(new UpdateProfileCommand(id, "Jane", "Doe", "Jane Doe", "jane@fake.com", "1234567890", "1234567890", Citizenship, false, ContactInfo.Create("Street 1", "City", "State", "Country", "110111", "1234567890", ["jane@fake.com"]), JobInfo.Create("Job", "Company", "Department", "1", "Type", null, "Office")), token);
+                await new UpdateProfileCommandHandler(repo, policy, user, pubsub, cache, documents).Handle(new UpdateProfileCommand(id, firstName, "Doe", "Jane Doe", "jane@fake.com", "1234567890", "1234567890", Citizenship, isActive, ContactInfo.Create("Street 1", "City", "State", "Country", "110111", "1234567890", ["jane@fake.com"]), JobInfo.Create("Job", "Company", "Department", "1", "Type", null, "Office")), token);
                 break;
             case "picture":
                 await new UpdatePictureCommandHandler(repo, policy, user, pubsub, cache).Handle(new UpdatePictureCommand(id, Guid.NewGuid(), "picture.png", "users"), token);

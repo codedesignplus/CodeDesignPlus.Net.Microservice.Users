@@ -13,7 +13,15 @@ public class UpdateProfileCommandHandler(IUserRepository repository, IPlatformAd
 
         await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
+        var wasActive = aggregate.IsActive;
+
         aggregate.UpdateProfile(request.FirstName, request.LastName, request.Email, request.Phone, request.DisplayName, request.DocumentNumber, request.DocumentType, request.IsActive, request.Contact, request.Job, user.IdUser, documentOptions.Value.ToRules());
+
+        // Despues de validar los datos: si no fueran validos, la cuenta no debe quedar desactivada.
+        if (wasActive && !aggregate.IsActive)
+        {
+            await rolePolicy.RetireAsync(aggregate, cancellationToken);
+        }
 
         await repository.UpdateAsync(aggregate, cancellationToken);
 

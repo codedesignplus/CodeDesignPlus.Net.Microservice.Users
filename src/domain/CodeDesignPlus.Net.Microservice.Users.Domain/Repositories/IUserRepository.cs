@@ -5,6 +5,19 @@ namespace CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
 public interface IUserRepository : IRepositoryBase
 {
     /// <summary>
+    /// Desactiva una cuenta que tiene un rol de plataforma, salvo que no quede otra activa con ese rol.
+    /// </summary>
+    /// <remarks>
+    /// Primero escribe y despues vuelve a contar: si dos cuentas se retiran a la vez, la que escribe de segunda ya ve
+    /// desactivada a la primera y se deshace. Contar solo antes dejaria pasar a las dos. En el peor caso se rechazan ambas.
+    /// </remarks>
+    /// <param name="id">La cuenta que se desactiva.</param>
+    /// <param name="role">El id del rol de plataforma en el catalogo.</param>
+    /// <param name="cancellationToken">Token de cancelacion.</param>
+    /// <returns><c>true</c> si quedo desactivada; <c>false</c> si es la ultima y sigue activa.</returns>
+    Task<bool> DeactivateUnlessLastAsync(Guid id, Guid role, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Anade un rol al usuario en una copropiedad, sin reescribir el documento entero.
     /// </summary>
     /// <remarks>
