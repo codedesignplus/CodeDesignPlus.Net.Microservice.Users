@@ -25,10 +25,15 @@ public class RoleAssignmentOptions
     /// El rol con el que se da de alta al comprador de una copropiedad.
     /// </summary>
     public Guid AdministrationRole { get; set; }
+
+    /// <summary>
+    /// El rol de quien administra la plataforma. Solo lo da o lo quita quien ya lo tiene como rol de plataforma.
+    /// </summary>
+    public Guid PlatformAdministratorRole { get; set; }
 }
 
 /// <summary>
-/// Comprueba al arrancar que el entorno definio los identificadores de grupo.
+/// Comprueba al arrancar que el entorno definio los identificadores de los roles.
 /// </summary>
 /// <remarks>
 /// Se valida al arrancar y no al usarse: si faltara, el alta por compra terminaria bien y el comprador
@@ -39,11 +44,30 @@ public class RoleAssignmentOptionsValidator : IValidateOptions<RoleAssignmentOpt
 {
     public ValidateOptionsResult Validate(string? name, RoleAssignmentOptions options)
     {
-        if (options.AdministrationRole != Guid.Empty)
-            return ValidateOptionsResult.Success;
+        if (options.AdministrationRole == Guid.Empty)
+        {
+            return Missing(nameof(RoleAssignmentOptions.AdministrationRole));
+        }
 
+        if (options.PlatformAdministratorRole == Guid.Empty)
+        {
+            return Missing(nameof(RoleAssignmentOptions.PlatformAdministratorRole));
+        }
+
+        if (options.AdministrationRole == options.PlatformAdministratorRole)
+        {
+            return ValidateOptionsResult.Fail(
+                $"La seccion '{RoleAssignmentOptions.Section}' define el mismo rol en {nameof(RoleAssignmentOptions.AdministrationRole)} " +
+                $"y en {nameof(RoleAssignmentOptions.PlatformAdministratorRole)}.");
+        }
+
+        return ValidateOptionsResult.Success;
+    }
+
+    private static ValidateOptionsResult Missing(string role)
+    {
         return ValidateOptionsResult.Fail(
-            $"La seccion '{RoleAssignmentOptions.Section}' no define el identificador del rol de " +
-            $"{nameof(RoleAssignmentOptions.AdministrationRole)}. Es el mismo en todos los entornos y vive en el appsettings base.");
+            $"La seccion '{RoleAssignmentOptions.Section}' no define el identificador del rol de {role}. " +
+            "Es el mismo en todos los entornos y vive en el appsettings base.");
     }
 }

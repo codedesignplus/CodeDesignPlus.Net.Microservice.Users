@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveTenant;
 
-public class RemoveTenantCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveTenantCommand>
+public class RemoveTenantCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveTenantCommand>
 {
     public async ValueTask<Unit> Handle(RemoveTenantCommand request, CancellationToken cancellationToken)
     {
@@ -9,6 +9,9 @@ public class RemoveTenantCommandHandler(IUserRepository repository, IUserContext
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
+
+        // Salir de la copropiedad quita todos los roles que se tenian en ella.
+        await rolePolicy.EnsureCanChangeAsync(aggregate.Tenants.Find(x => x.Id == request.IdTenant)?.Roles ?? [], cancellationToken);
 
         aggregate.RemoveTenant(request.IdTenant, user.IdUser);
 

@@ -267,6 +267,9 @@ public class UserControllerTest
 
         mediatorMock.Verify(m => m.Send(addRoleCommand, cancellationToken), Times.Once);
 
+        // Who gives the role is the signed-in user, not the one who receives it.
+        Assert.Equal(userContextMock.Object.IdUser, addRoleDto.IdUser);
+
         // La copropiedad la manda quien llama: la consola gestiona al usuario a traves de todas sus
         // copropiedades, asi que forzar la del contexto impediria darle un papel en cualquier otra.
     }

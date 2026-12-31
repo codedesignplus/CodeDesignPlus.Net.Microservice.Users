@@ -31,7 +31,7 @@ public class AddRoleReactivatesTheReleasedAccountTest
             .Callback<IReadOnlyList<IDomainEvent>, CancellationToken>((events, _) => published.AddRange(events))
             .Returns(Task.CompletedTask);
 
-        return (new AddRoleCommandHandler(repository.Object, Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>()), published, command);
+        return (new AddRoleCommandHandler(repository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>()), published, command);
     }
 
     [Fact]

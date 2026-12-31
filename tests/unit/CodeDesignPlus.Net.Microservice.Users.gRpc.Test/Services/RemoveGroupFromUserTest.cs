@@ -27,7 +27,7 @@ public class RemoveGroupFromUserTest
                 ApplicationGuard.IsNull((object?)null, Errors.UserNotFound);
                 return ValueTask.FromResult<UserDto>(null!);
             });
-        var service = new UserService(mediator.Object);
+        var service = new UserService(mediator.Object, RoleOptions.Create());
 
         // Act
         var result = await service.RemoveGroupFromUser(new RemoveGroupRequest { Id = Guid.NewGuid().ToString(), Role = Guid.NewGuid().ToString(), Tenant = Guid.NewGuid().ToString() }, Context());

@@ -19,6 +19,8 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application
                 .Bind(configuration.GetSection(RoleAssignmentOptions.Section))
                 .ValidateOnStart();
 
+            services.AddScoped<IPlatformAdministratorRolePolicy, PlatformAdministratorRolePolicy>();
+
             services.AddSingleton<IValidateOptions<UserDocumentOptions>, UserDocumentOptionsValidator>();
 
             services.AddOptions<UserDocumentOptions>()

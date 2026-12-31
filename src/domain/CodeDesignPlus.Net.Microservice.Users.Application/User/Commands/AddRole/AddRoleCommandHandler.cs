@@ -21,6 +21,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddRol
 /// </remarks>
 public class AddRoleCommandHandler(
     IUserRepository repository,
+    IPlatformAdministratorRolePolicy rolePolicy,
     ITenantDirectory tenantDirectory,
     IPubSub pubsub,
     ICacheManager cacheManager) : ICommandHandler<AddRoleCommand>
@@ -28,6 +29,8 @@ public class AddRoleCommandHandler(
     public async ValueTask<Unit> Handle(AddRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
+
+        await rolePolicy.EnsureCanChangeAsync([request.Role], cancellationToken);
 
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 

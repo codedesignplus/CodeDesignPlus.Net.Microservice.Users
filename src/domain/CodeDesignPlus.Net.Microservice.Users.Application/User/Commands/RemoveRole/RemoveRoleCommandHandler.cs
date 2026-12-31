@@ -2,11 +2,13 @@ using CodeDesignPlus.Net.Microservice.Users.Domain.DomainEvents;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveRole;
 
-public class RemoveRoleCommandHandler(IUserRepository repository, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveRoleCommand>
+public class RemoveRoleCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<RemoveRoleCommand>
 {
     public async ValueTask<Unit> Handle(RemoveRoleCommand request, CancellationToken cancellationToken)
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
+
+        await rolePolicy.EnsureCanChangeAsync([request.Role], cancellationToken);
 
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 

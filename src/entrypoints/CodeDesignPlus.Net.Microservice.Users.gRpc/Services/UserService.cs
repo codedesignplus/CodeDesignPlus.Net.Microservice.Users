@@ -6,10 +6,12 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemoveRole
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetUsersById;
 using Google.Protobuf.WellKnownTypes;
 using CodeDesignPlus.Net.Exceptions.Extensions;
+using CodeDesignPlus.Net.Microservice.Users.Application.Options;
+using Microsoft.Extensions.Options;
 
 namespace CodeDesignPlus.Net.Microservice.Users.gRpc.Services;
 
-public class UserService(IMediator mediator) : Users.UsersBase
+public class UserService(IMediator mediator, IOptions<RoleAssignmentOptions> roles) : Users.UsersBase
 {
     public override async Task<Empty> AddGroupToUser(AddGroupRequest request, ServerCallContext context)
     {
@@ -23,6 +25,8 @@ public class UserService(IMediator mediator) : Users.UsersBase
         // nombre, y comparar nombres contra identificadores no casa nunca.
         if (!Guid.TryParse(request.Role, out Guid role))
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid Role"));
+
+        RejectPlatformAdministratorRole(role);
 
         var user = await mediator.Send(new GetUsersByIdQuery(id), context.CancellationToken);
 
@@ -48,6 +52,8 @@ public class UserService(IMediator mediator) : Users.UsersBase
 
         if (!Guid.TryParse(request.Role, out Guid role))
             throw new RpcException(new Status(StatusCode.InvalidArgument, "Invalid Role"));
+
+        RejectPlatformAdministratorRole(role);
 
         UserDto user;
 
@@ -196,6 +202,21 @@ public class UserService(IMediator mediator) : Users.UsersBase
     /// <summary>
     /// La respuesta de un rechazo, con el mensaje en cada idioma del catálogo.
     /// </summary>
+    /// <summary>
+    /// El rol de administrador de la plataforma no se da ni se quita entre servicios: aqui no hay una persona que lo pida.
+    /// </summary>
+    private void RejectPlatformAdministratorRole(Guid role)
+    {
+        if (role != roles.Value.PlatformAdministratorRole)
+        {
+            return;
+        }
+
+        var error = Application.Errors.PlatformAdministratorRoleIsRestricted;
+
+        throw new RpcException(new Status(StatusCode.PermissionDenied, error.GetMessage(ErrorLanguage.Current)), new Metadata { { "Code", error.Code } });
+    }
+
     private static FindOrCreateUserResponse Rejected(Error error)
     {
         var response = new FindOrCreateUserResponse { ErrorCode = error.Code };

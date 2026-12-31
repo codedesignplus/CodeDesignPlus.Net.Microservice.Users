@@ -42,7 +42,7 @@ public class AsignacionSimultaneaDeRolesTest
         var repositorio = Repositorio(doc);
         var pubsub = new Mock<IPubSub>();
 
-        var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
+        var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
 
         await Task.WhenAll(
             handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask(),
@@ -67,7 +67,7 @@ public class AsignacionSimultaneaDeRolesTest
             .Callback<IReadOnlyList<IDomainEvent>, CancellationToken>((e, _) => eventos.AddRange(e))
             .Returns(Task.CompletedTask);
 
-        var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
+        var handler = new AddRoleCommandHandler(repositorio.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), Mock.Of<ITenantDirectory>(), pubsub.Object, Mock.Of<ICacheManager>());
 
         await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask();
         await handler.Handle(new AddRoleCommand(Usuario, Copropiedad, Propietario, Usuario), CancellationToken.None).AsTask();

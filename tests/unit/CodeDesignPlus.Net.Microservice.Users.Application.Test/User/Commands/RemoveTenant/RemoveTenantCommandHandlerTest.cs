@@ -14,7 +14,7 @@ public class RemoveTenantCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -32,7 +32,7 @@ public class RemoveTenantCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new RemoveTenantCommand(Guid.NewGuid(), Guid.NewGuid());
 
@@ -55,7 +55,7 @@ public class RemoveTenantCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveTenantCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
         var command = new RemoveTenantCommand(aggregate.Id, Guid.NewGuid());

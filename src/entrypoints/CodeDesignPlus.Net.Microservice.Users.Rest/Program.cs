@@ -1,6 +1,7 @@
 ﻿using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Observability.Extensions;
 using CodeDesignPlus.Net.Microservice.Commons.Application;
+using CodeDesignPlus.Net.Microservice.Users.Rest.Filters;
 using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.Middlewares;
 using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.Resources;
 using CodeDesignPlus.Net.Microservice.Commons.EntryPoints.Rest.OpenApi;
@@ -23,7 +24,7 @@ builder.Host.UseSerilog();
 builder.Configuration.AddVault();
 
 builder.Services
-    .AddControllers()
+    .AddControllers(options => options.Filters.Add<ForbiddenExceptionFilter>())
     .AddNewtonsoftJson(options =>
     {
         options.SerializerSettings.ReferenceLoopHandling = Newtonsoft.Json.ReferenceLoopHandling.Error;

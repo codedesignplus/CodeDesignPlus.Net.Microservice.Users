@@ -16,7 +16,7 @@ public class UserServiceTest
     public UserServiceTest()
     {
         _mediatorMock = new Mock<IMediator>();
-        _userService = new UserService(_mediatorMock.Object);
+        _userService = new UserService(_mediatorMock.Object, RoleOptions.Create());
     }
 
     // [Fact]

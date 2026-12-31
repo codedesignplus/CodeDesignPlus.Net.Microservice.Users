@@ -11,7 +11,9 @@ global using C = CodeDesignPlus.Net.Core.Abstractions.Models.Criteria;
 global using CodeDesignPlus.Net.Serializers;
 global using NodaTime;
 
+global using CodeDesignPlus.Net.Microservice.Users.Application.Exceptions;
 global using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects;
+global using CodeDesignPlus.Net.Microservice.Users.Application.User.Services;
 
 
 global using CodeDesignPlus.Net.Microservice.Users.Domain;

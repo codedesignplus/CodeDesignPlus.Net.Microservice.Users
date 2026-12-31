@@ -20,7 +20,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -39,7 +39,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new AddRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
@@ -64,7 +64,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new AddRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var aggregate = UserAggregate.Create(command.Id, "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
@@ -100,7 +100,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new AddRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var aggregate = UserAggregate.Create(command.Id, "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
@@ -141,7 +141,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new AddRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var aggregate = UserAggregate.Create(command.Id, "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
@@ -175,7 +175,7 @@ public class AddRoleCommandHandlerTest
         var pubSubMock = new Mock<IPubSub>();
         var tenantDirectoryMock = new Mock<ITenantDirectory>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new AddRoleCommandHandler(repositoryMock.Object, tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new AddRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), tenantDirectoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new AddRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
         var aggregate = UserAggregate.Create(command.Id, "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);

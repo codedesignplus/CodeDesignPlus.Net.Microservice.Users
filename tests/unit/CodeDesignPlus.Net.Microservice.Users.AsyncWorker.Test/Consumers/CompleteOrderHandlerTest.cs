@@ -163,7 +163,7 @@ public class CompleteOrderHandlerTest
     }
 
     private static IOptions<RoleAssignmentOptions> Opciones() =>
-        Microsoft.Extensions.Options.Options.Create(new RoleAssignmentOptions { AdministrationRole = Administrador });
+        Microsoft.Extensions.Options.Options.Create(new RoleAssignmentOptions { AdministrationRole = Administrador, PlatformAdministratorRole = Guid.NewGuid() });
 
     private static CompleteOrderHandler Handler(Documento doc)
     {

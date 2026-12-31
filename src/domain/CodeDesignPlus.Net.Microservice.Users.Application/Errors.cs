@@ -39,4 +39,9 @@ public class Errors: IErrorCodes
     /// El pedido de buscar o crear un usuario no trae lo que pide el formulario.
     /// </summary>
     public static readonly Error UserCreationRequestIsInvalid = new("207");
+
+    /// <summary>
+    /// El rol de administrador de la plataforma solo lo da o lo quita quien ya lo tiene. La API responde 403.
+    /// </summary>
+    public static readonly Error PlatformAdministratorRoleIsRestricted = new("208");
 }

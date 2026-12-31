@@ -300,6 +300,43 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
     }
 
     [Fact]
+    public async Task AddRole_PlatformAdministratorRoleWithoutHavingIt_Returns403()
+    {
+        var userCreated = await this.CreateUserAsync();
+
+        await this.AddTenantAsync(userCreated.Id);
+
+        var data = new AddRoleDto { Id = userCreated.Id, TenantId = Copropiedad, Role = PlatformAdministrator };
+
+        var response = await this.SendAsync($"http://localhost/api/User/{userCreated.Id}/role", new StringContent(JsonSerializer.Serialize(data), Encoding.UTF8, "application/json"), HttpMethod.Post, "es");
+
+        await AssertForbiddenAsync(response);
+
+        var user = await this.GetRecordAsync(userCreated.Id);
+
+        Assert.Empty(user.Tenants.Single(x => x.Id == Copropiedad).Roles);
+    }
+
+    [Fact]
+    public async Task RemoveRole_PlatformAdministratorRoleWithoutHavingIt_Returns403()
+    {
+        var userCreated = await this.CreateUserAsync();
+
+        var response = await this.SendAsync($"http://localhost/api/User/{userCreated.Id}/role/{PlatformAdministrator}/tenant/{Copropiedad}", null, HttpMethod.Delete, "es");
+
+        await AssertForbiddenAsync(response);
+    }
+
+    private static async Task AssertForbiddenAsync(HttpResponseMessage response)
+    {
+        var body = await response.Content.ReadAsStringAsync();
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        Assert.Contains("\"error_code\":\"208\"", body);
+        Assert.Contains("Solo un administrador de la plataforma puede dar o quitar este rol.", body);
+    }
+
+    [Fact]
     public async Task RemoveRole_LastRoleOfTheUser_DeletesTheUser()
     {
         var userCreated = await this.CreateUserAsync();
@@ -541,6 +578,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
 
     private static readonly Guid Copropiedad = Guid.Parse("20d2459d-674e-476e-adb4-dcb0f7a224fa");
     private static readonly Guid Administrador = Guid.Parse("1a43656c-f457-4695-8bfd-903be4b66097");
+    private static readonly Guid PlatformAdministrator = Guid.Parse("20000000-0000-0000-0000-000000000010");
     private static readonly Guid Owner = Guid.Parse("7c0e9a51-2f4d-4b8e-a6c3-5d1f8e2b9a04");
 
     /// <summary>
@@ -583,7 +621,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         return response;
     }
 
-    private Task<HttpResponseMessage> SendAsync(string uri, HttpContent? content, HttpMethod method)
+    private Task<HttpResponseMessage> SendAsync(string uri, HttpContent? content, HttpMethod method, string? language = null)
     {
         var httpRequestMessage = new HttpRequestMessage()
         {
@@ -596,6 +634,11 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         // Roles hang from a residential complex, so the context has to carry one: without this header the command is
         // rejected for an empty tenant.
         httpRequestMessage.Headers.Add("X-Tenant", Copropiedad.ToString());
+
+        if (language is not null)
+        {
+            httpRequestMessage.Headers.Add("Accept-Language", language);
+        }
 
         return Client.SendAsync(httpRequestMessage);
     }

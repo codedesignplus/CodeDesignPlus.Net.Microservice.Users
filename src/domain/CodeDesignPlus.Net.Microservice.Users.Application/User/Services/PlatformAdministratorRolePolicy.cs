@@ -1,0 +1,43 @@
+namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Services;
+
+/// <summary>
+/// Lets only a platform administrator give or remove that role.
+/// </summary>
+/// <remarks>
+/// The signed-in user comes from the token and its roles from the database: the platform ones, in
+/// <see cref="UserAggregate.Roles"/>. <c>IUserContext.Roles</c> has groups of the identity provider, and the same role inside
+/// a tenant does not make anyone an administrator of the platform.
+/// </remarks>
+/// <param name="repository">The user repository.</param>
+/// <param name="user">The signed-in user.</param>
+/// <param name="options">The roles this service knows by configuration.</param>
+public sealed class PlatformAdministratorRolePolicy(IUserRepository repository, IUserContext user, IOptions<RoleAssignmentOptions> options) : IPlatformAdministratorRolePolicy
+{
+    /// <inheritdoc/>
+    public async Task EnsureCanChangeAsync(IReadOnlyCollection<Guid> roles, CancellationToken cancellationToken)
+    {
+        if (!roles.Contains(options.Value.PlatformAdministratorRole))
+        {
+            return;
+        }
+
+        if (!await this.IsPlatformAdministratorAsync(user.IdUser, cancellationToken))
+        {
+            throw new ForbiddenException(Errors.PlatformAdministratorRoleIsRestricted);
+        }
+    }
+
+    private async Task<bool> IsPlatformAdministratorAsync(Guid id, CancellationToken cancellationToken)
+    {
+        // Without a signed-in user (a worker, a call between services) there is nobody to ask for.
+        if (id == Guid.Empty)
+        {
+            return false;
+        }
+
+        var aggregate = await repository.FindAsync<UserAggregate>(id, cancellationToken);
+
+        return aggregate is { IsActive: true }
+            && aggregate.Roles.Any(role => Guid.TryParse(role, out var value) && value == options.Value.PlatformAdministratorRole);
+    }
+}

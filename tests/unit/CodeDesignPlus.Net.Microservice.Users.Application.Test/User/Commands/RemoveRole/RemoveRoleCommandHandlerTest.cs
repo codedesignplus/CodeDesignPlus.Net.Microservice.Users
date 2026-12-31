@@ -17,7 +17,7 @@ public class RemoveRoleCommandHandlerTest
         var repositoryMock = new Mock<IUserRepository>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -34,7 +34,7 @@ public class RemoveRoleCommandHandlerTest
         var repositoryMock = new Mock<IUserRepository>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new RemoveRoleCommand(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid());
 
@@ -56,7 +56,7 @@ public class RemoveRoleCommandHandlerTest
         var repositoryMock = new Mock<IUserRepository>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubSubMock.Object, cacheManagerMock.Object);
 
         var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 
@@ -87,7 +87,7 @@ public class RemoveRoleCommandHandlerTest
         var repositoryMock = new Mock<IUserRepository>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubSubMock.Object, cacheManagerMock.Object);
 
         var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 
@@ -114,7 +114,7 @@ public class RemoveRoleCommandHandlerTest
         var repositoryMock = new Mock<IUserRepository>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new RemoveRoleCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubSubMock.Object, cacheManagerMock.Object);
 
         var aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
 

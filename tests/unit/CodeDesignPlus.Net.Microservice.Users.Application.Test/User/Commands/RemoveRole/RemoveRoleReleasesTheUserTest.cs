@@ -53,7 +53,7 @@ public class RemoveRoleReleasesTheUserTest
             .Callback<IReadOnlyList<IDomainEvent>, CancellationToken>((events, _) => published.AddRange(events))
             .Returns(Task.CompletedTask);
 
-        return (new RemoveRoleCommandHandler(repository.Object, pubsub.Object, Mock.Of<ICacheManager>()), repository, published);
+        return (new RemoveRoleCommandHandler(repository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), pubsub.Object, Mock.Of<ICacheManager>()), repository, published);
     }
 
     [Fact]

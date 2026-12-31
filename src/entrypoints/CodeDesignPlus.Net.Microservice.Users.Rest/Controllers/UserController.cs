@@ -141,7 +141,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// Removes a user from a residential complex
     /// </summary>
     /// <remarks>
-    /// The user loses every role they had in that complex.
+    /// The user loses every role they had in that complex. If one of them is the platform administrator role, only a platform administrator can do it.
     /// </remarks>
     /// <param name="id">The identifier of the user.</param>
     /// <param name="idTenant">The identifier of the residential complex.</param>
@@ -150,6 +150,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpDelete("{id}/tenant/{idTenant}")]
     [Description("Quitar un usuario de una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> RemoveTenant(Guid id, Guid idTenant, CancellationToken cancellationToken)
     {
         var command = new RemoveTenantCommand(id, idTenant);
@@ -165,6 +166,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <remarks>
     /// The residential complex goes in the body, so a user can be managed across all the complexes they belong to.
     /// If the user does not belong to the complex yet, they join it with that role. Giving a role the user already has changes nothing.
+    /// Only a platform administrator can give the platform administrator role.
     /// </remarks>
     /// <param name="id">The identifier of the user. Send the same one as <c>id</c> in the body.</param>
     /// <param name="data">The user, the role and the residential complex it applies to.</param>
@@ -173,9 +175,11 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPost("{id}/role")]
     [Description("Asignar un rol a un usuario en una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> AddRole(Guid id, [FromBody] AddRoleDto data, CancellationToken cancellationToken)
     {
-        data.IdUser = id;
+        // Quien asigna el rol sale del token, nunca de la ruta ni del cuerpo.
+        data.IdUser = user.IdUser;
 
         await mediator.Send(mapper.Map<AddRoleCommand>(data), cancellationToken);
 
@@ -188,6 +192,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <remarks>
     /// The user keeps the role in the other complexes. If the user is left without roles in the complex, they leave it;
     /// and if they are left without any complex or platform role, the user is deleted.
+    /// Only a platform administrator can remove the platform administrator role.
     /// </remarks>
     /// <param name="id">The identifier of the user.</param>
     /// <param name="role">The identifier of the role in the roles catalog.</param>
@@ -197,6 +202,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpDelete("{id}/role/{role}/tenant/{tenantId}")]
     [Description("Quitar un rol a un usuario en una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> RemoveRole(Guid id, Guid role, Guid tenantId, CancellationToken cancellationToken)
     {
         // Se retira solo de esa copropiedad. En las demas el usuario lo conserva, y por eso la ruta la

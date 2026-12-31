@@ -48,7 +48,7 @@ public class FindOrCreateUserTest
             .ReturnsAsync(new FindOrCreateUserResult(Existing, "Andina", "Obras", "obras@andina.co", true));
 
         // Act
-        var response = await new UserService(mediator.Object).FindOrCreateUser(Request(), Context());
+        var response = await new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(), Context());
 
         // Assert
         Assert.Equal((Existing.ToString(), true, string.Empty, Requested, Tenant, "31"), (response.UserId, response.Reused, response.ErrorCode, sent!.Id, sent.Tenant, sent.DocumentType.Code));
@@ -61,7 +61,7 @@ public class FindOrCreateUserTest
         Throws(new CodeDesignPlusException(Layer.Application, Errors.UserEmailBelongsToDeactivatedAccount.With("obras@andina.co")));
 
         // Act
-        var response = await new UserService(mediator.Object).FindOrCreateUser(Request(), Context());
+        var response = await new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(), Context());
 
         // Assert
         Assert.Equal(("206", string.Empty), (response.ErrorCode, response.UserId));
@@ -76,7 +76,7 @@ public class FindOrCreateUserTest
         Throws(new ValidationException([new ValidationFailure("Phone", "must not be empty")]));
 
         // Act
-        var response = await new UserService(mediator.Object).FindOrCreateUser(Request(), Context());
+        var response = await new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(), Context());
 
         // Assert
         Assert.Equal("207", response.ErrorCode);
@@ -86,7 +86,7 @@ public class FindOrCreateUserTest
     public async Task FindOrCreateUser_DocumentTypeWithoutId_RejectsIn207WithoutSending()
     {
         // Act
-        var response = await new UserService(mediator.Object).FindOrCreateUser(Request(documentTypeId: null), Context());
+        var response = await new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(documentTypeId: null), Context());
 
         // Assert
         Assert.Equal(("207", 0), (response.ErrorCode, mediator.Invocations.Count));
@@ -99,7 +99,7 @@ public class FindOrCreateUserTest
         Throws(new CodeDesignPlusException(Layer.Application, Errors.TenantCouldNotBeResolved));
 
         // Act
-        var exception = await Assert.ThrowsAsync<RpcException>(() => new UserService(mediator.Object).FindOrCreateUser(Request(), Context()));
+        var exception = await Assert.ThrowsAsync<RpcException>(() => new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(), Context()));
 
         // Assert
         Assert.Equal(StatusCode.Unavailable, exception.StatusCode);
@@ -112,7 +112,7 @@ public class FindOrCreateUserTest
         Throws(new CodeDesignPlusException(Layer.Infrastructure, "300", "Mongo is not answering"));
 
         // Act
-        var exception = await Record.ExceptionAsync(() => new UserService(mediator.Object).FindOrCreateUser(Request(), Context()));
+        var exception = await Record.ExceptionAsync(() => new UserService(mediator.Object, RoleOptions.Create()).FindOrCreateUser(Request(), Context()));
 
         // Assert
         Assert.IsType<CodeDesignPlusException>(exception);
