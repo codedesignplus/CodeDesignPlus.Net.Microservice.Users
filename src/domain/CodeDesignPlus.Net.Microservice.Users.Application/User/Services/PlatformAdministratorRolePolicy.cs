@@ -28,6 +28,14 @@ public sealed class PlatformAdministratorRolePolicy(IUserRepository repository, 
     }
 
     /// <inheritdoc/>
+    public async Task EnsureCanGiveInTenantAsync(Guid role, CancellationToken cancellationToken)
+    {
+        await this.EnsureCanChangeAsync([role], cancellationToken);
+
+        ApplicationGuard.IsTrue(role == options.Value.PlatformAdministratorRole, Errors.PlatformAdministratorRoleIsNotGivenInATenant);
+    }
+
+    /// <inheritdoc/>
     public async Task EnsureCanChangeAccountAsync(UserAggregate account, CancellationToken cancellationToken)
     {
         // The signed-in user is only read when the account needs it: any other one costs nothing.

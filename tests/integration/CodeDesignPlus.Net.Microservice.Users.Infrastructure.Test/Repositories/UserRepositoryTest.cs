@@ -57,7 +57,7 @@ public class UserRepositoryTest
     {
         var user = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", $"{Guid.NewGuid():N}@example.com", "3107845123", null, "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), isActive, DocumentCheckDigitRules.None);
 
-        // No operation of the service writes the platform roles: they come stored.
+        // Stored directly, so these tests do not depend on the operation that gives the role.
         typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(user, new[] { role.ToString() });
 
         await repository.CreateAsync(user, CancellationToken.None);
@@ -123,6 +123,202 @@ public class UserRepositoryTest
             Assert.Contains(false, results);
             Assert.Equal((!results[0], !results[1]), (await IsActiveAsync(first), await IsActiveAsync(second)));
         }
+    }
+
+    private async Task<UserAggregate> ReadAsync(UserAggregate user)
+    {
+        return await repository.FindAsync<UserAggregate>(user.Id, CancellationToken.None);
+    }
+
+    [Fact]
+    public async Task AddPlatformRoleAsync_ActiveAccount_WritesItAtTheRootWithItsAuthor()
+    {
+        // Arrange
+        var role = Guid.NewGuid();
+        var author = Guid.NewGuid();
+        var user = await MemberAsync(Guid.NewGuid());
+
+        // Act
+        var result = await repository.AddPlatformRoleAsync(user.Id, role, author, CancellationToken.None);
+
+        // Assert
+        var after = await ReadAsync(user);
+
+        Assert.Equal(RoleAssignmentResult.Applied, result);
+        Assert.Equal([role.ToString()], after.Roles);
+        Assert.Equal(author, after.UpdatedBy);
+        Assert.NotNull(after.UpdatedAt);
+        Assert.DoesNotContain(role, Assert.Single(after.Tenants).Roles);
+    }
+
+    [Fact]
+    public async Task AddPlatformRoleAsync_AlreadyHasIt_KeepsTheFirstAuthor()
+    {
+        // Arrange
+        var role = Guid.NewGuid();
+        var author = Guid.NewGuid();
+        var user = await MemberAsync();
+        await repository.AddPlatformRoleAsync(user.Id, role, author, CancellationToken.None);
+
+        // Act
+        var result = await repository.AddPlatformRoleAsync(user.Id, role, Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        var after = await ReadAsync(user);
+
+        Assert.Equal(RoleAssignmentResult.NothingToDo, result);
+        Assert.Single(after.Roles);
+        Assert.Equal(author, after.UpdatedBy);
+    }
+
+    [Fact]
+    public async Task AddPlatformRoleAsync_InactiveAccount_WritesNothing()
+    {
+        // Arrange
+        var user = await AdministratorAsync(Guid.NewGuid(), isActive: false);
+
+        // Act
+        var result = await repository.AddPlatformRoleAsync(user.Id, Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+        var missing = await repository.AddPlatformRoleAsync(Guid.NewGuid(), Guid.NewGuid(), Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal((RoleAssignmentResult.AccountNotActive, RoleAssignmentResult.AccountNotActive), (result, missing));
+        Assert.Single((await ReadAsync(user)).Roles);
+    }
+
+    [Fact]
+    public async Task RemovePlatformRoleUnlessLastAsync_AnotherActive_RemovesOnlyThatRole()
+    {
+        // Arrange
+        var role = Guid.NewGuid();
+        var kept = Guid.NewGuid();
+        var author = Guid.NewGuid();
+        var user = await AdministratorAsync(role);
+        await AdministratorAsync(role);
+        await repository.AddPlatformRoleAsync(user.Id, kept, Guid.NewGuid(), CancellationToken.None);
+
+        // Act
+        var result = await repository.RemovePlatformRoleUnlessLastAsync(user.Id, role, author, CancellationToken.None);
+
+        // Assert
+        var after = await ReadAsync(user);
+
+        Assert.Equal(RoleAssignmentResult.Applied, result);
+        Assert.Equal([kept.ToString()], after.Roles);
+        Assert.Equal((author, true), (after.UpdatedBy, after.IsActive));
+    }
+
+    [Fact]
+    public async Task RemovePlatformRoleUnlessLastAsync_OnlyInactiveOnesLeft_KeepsIt()
+    {
+        // Arrange
+        var role = Guid.NewGuid();
+        var user = await AdministratorAsync(role);
+        await AdministratorAsync(role, isActive: false);
+
+        // Act
+        var result = await repository.RemovePlatformRoleUnlessLastAsync(user.Id, role, Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal(RoleAssignmentResult.LastHolder, result);
+        Assert.Equal([role.ToString()], (await ReadAsync(user)).Roles);
+    }
+
+    [Fact]
+    public async Task RemovePlatformRoleUnlessLastAsync_InactiveAccountOrWithoutIt_DoesNotCount()
+    {
+        // Arrange: nobody active has the role.
+        var role = Guid.NewGuid();
+        var inactive = await AdministratorAsync(role, isActive: false);
+        var without = await MemberAsync();
+
+        // Act
+        var removed = await repository.RemovePlatformRoleUnlessLastAsync(inactive.Id, role, Guid.NewGuid(), CancellationToken.None);
+        var nothing = await repository.RemovePlatformRoleUnlessLastAsync(without.Id, role, Guid.NewGuid(), CancellationToken.None);
+
+        // Assert
+        Assert.Equal((RoleAssignmentResult.Applied, RoleAssignmentResult.NothingToDo), (removed, nothing));
+        Assert.Empty((await ReadAsync(inactive)).Roles);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public async Task RemovePlatformRoleUnlessLastAsync_TheOnlyTwoAtOnce_NeverLeavesNone(bool secondIsDeactivated)
+    {
+        for (var round = 0; round < 60; round++)
+        {
+            // Arrange
+            var role = Guid.NewGuid();
+            var first = await AdministratorAsync(role);
+            var second = await AdministratorAsync(role);
+
+            // Act
+            var results = await Task.WhenAll(
+                Task.Run(() => RemoveAsync(first)),
+                Task.Run(() => secondIsDeactivated ? repository.DeactivateUnlessLastAsync(second.Id, role, CancellationToken.None) : RemoveAsync(second)));
+
+            // Assert: at least one stays, and each answer matches what was stored.
+            Assert.Contains(false, results);
+            Assert.Equal((!results[0], !results[1]), (await CountsAsync(first), await CountsAsync(second)));
+
+            async Task<bool> RemoveAsync(UserAggregate user) => await repository.RemovePlatformRoleUnlessLastAsync(user.Id, role, Guid.NewGuid(), CancellationToken.None) == RoleAssignmentResult.Applied;
+
+            async Task<bool> CountsAsync(UserAggregate user)
+            {
+                var after = await ReadAsync(user);
+
+                return after.IsActive && after.Roles.Contains(role.ToString());
+            }
+        }
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ReadBeforeTheRoleChanged_DoesNotUndoIt()
+    {
+        // Arrange: both accounts are read, their platform role changes and then the old copy is saved.
+        var role = Guid.NewGuid();
+        await AdministratorAsync(role);
+        var removed = await ReadAsync(await AdministratorAsync(role));
+        var given = await ReadAsync(await MemberAsync(Guid.NewGuid()));
+        await repository.RemovePlatformRoleUnlessLastAsync(removed.Id, role, Guid.NewGuid(), CancellationToken.None);
+        await repository.AddPlatformRoleAsync(given.Id, role, Guid.NewGuid(), CancellationToken.None);
+
+        // Act
+        foreach (var user in new[] { removed, given })
+        {
+            user.UpdatePicture(Guid.NewGuid(), "picture.png", "users", user.Id);
+
+            await repository.UpdateAsync(user, CancellationToken.None);
+        }
+
+        // Assert: the rest of the document is saved.
+        var afterRemoved = await ReadAsync(removed);
+        var afterGiven = await ReadAsync(given);
+
+        Assert.Empty(afterRemoved.Roles);
+        Assert.Equal([role.ToString()], afterGiven.Roles);
+        Assert.Equal(("picture.png", "picture.png"), (afterRemoved.Picture?.Name, afterGiven.Picture?.Name));
+        Assert.Equal(given.Tenants.Single().Roles, afterGiven.Tenants.Single().Roles);
+    }
+
+    [Fact]
+    public async Task UpdateAsync_ValueCleared_IsSavedAsNull()
+    {
+        // Arrange: the account was released and someone activates it again.
+        var user = await MemberAsync();
+        user.Release(user.Id);
+        await repository.UpdateAsync(user, CancellationToken.None);
+        var released = await ReadAsync(user);
+
+        // Act
+        released.Update("Jane", "Doe", released.Email, released.Phone, null, released.DocumentNumber, released.DocumentType!, true, user.Id, DocumentCheckDigitRules.None);
+        await repository.UpdateAsync(released, CancellationToken.None);
+
+        // Assert
+        var after = await ReadAsync(user);
+
+        Assert.Equal(("Jane", true, null, null), (after.FirstName, after.IsActive, after.ReleasedAt, after.DisplayName));
     }
 
     [Fact]

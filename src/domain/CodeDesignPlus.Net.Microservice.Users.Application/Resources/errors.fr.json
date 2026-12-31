@@ -11,6 +11,8 @@
     "207": "La demande d’inscription ne contient pas toutes les données que demande le formulaire : prénoms, noms, adresse e-mail, téléphone et pièce d’identité.",
     "208": "Seul un administrateur de la plateforme peut attribuer ou retirer ce rôle.",
     "209": "Seul un administrateur de la plateforme peut modifier ce compte.",
-    "210": "C’est le seul administrateur de la plateforme. Nommez-en un autre avant de supprimer ou de désactiver ce compte."
+    "210": "C’est le seul administrateur actif de la plateforme. Nommez-en un autre avant de retirer le rôle à ce compte, de le supprimer ou de le désactiver.",
+    "211": "Ce compte est désactivé. Activez-le avant de lui attribuer le rôle d’administrateur de la plateforme.",
+    "212": "Le rôle d’administrateur de la plateforme ne peut pas être attribué au sein d’une copropriété."
   }
 }

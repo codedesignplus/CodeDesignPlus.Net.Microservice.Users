@@ -11,6 +11,8 @@
     "207": "The registration request does not bring every field the form asks for: first names, last names, email, phone and document.",
     "208": "Only a platform administrator can give or remove this role.",
     "209": "Only a platform administrator can change this account.",
-    "210": "This is the only platform administrator. Appoint another one before deleting or deactivating this account."
+    "210": "This is the only active platform administrator. Appoint another one before removing the role from this account, deleting it or deactivating it.",
+    "211": "This account is deactivated. Activate it before making it a platform administrator.",
+    "212": "The platform administrator role cannot be given inside a residential complex."
   }
 }

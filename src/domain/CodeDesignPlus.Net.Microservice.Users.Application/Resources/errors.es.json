@@ -11,6 +11,8 @@
     "207": "El pedido de alta no trae todos los datos que pide el formulario: nombres, apellidos, correo, teléfono y documento.",
     "208": "Solo un administrador de la plataforma puede dar o quitar este rol.",
     "209": "Solo un administrador de la plataforma puede cambiar esta cuenta.",
-    "210": "Es el único administrador de la plataforma. Nombra otro antes de borrar o desactivar esta cuenta."
+    "210": "Es el único administrador activo de la plataforma. Nombra otro antes de quitarle el rol a esta cuenta, borrarla o desactivarla.",
+    "211": "Esta cuenta está desactivada. Actívala antes de darle el rol de administrador de la plataforma.",
+    "212": "El rol de administrador de la plataforma no se puede dar dentro de una copropiedad."
   }
 }

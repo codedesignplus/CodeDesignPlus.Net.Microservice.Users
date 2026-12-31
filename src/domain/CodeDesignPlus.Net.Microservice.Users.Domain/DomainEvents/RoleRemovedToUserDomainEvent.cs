@@ -15,7 +15,7 @@ public class RoleRemovedToUserDomainEvent(
     public string? DisplayName { get; } = displayName;
 
     /// <summary>
-    /// La copropiedad en la que el usuario deja de tener ese rol.
+    /// La copropiedad en la que el usuario deja de tener ese rol, o <see cref="Guid.Empty"/> si es un rol de plataforma.
     /// </summary>
     public Guid TenantId { get; } = tenantId;
 
@@ -25,7 +25,7 @@ public class RoleRemovedToUserDomainEvent(
     public Guid Role { get; } = role;
 
     /// <summary>
-    /// Si al usuario le queda ese mismo rol en alguna otra copropiedad.
+    /// Si al usuario le queda ese mismo rol en alguna otra copropiedad o como rol de plataforma.
     /// </summary>
     /// <remarks>
     /// <b>Es lo que decide si se le saca del grupo del proveedor de identidad</b>, que es global y no

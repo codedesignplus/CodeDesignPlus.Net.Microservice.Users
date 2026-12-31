@@ -1,4 +1,6 @@
 using System.ComponentModel;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.AddPlatformAdministrator;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.RemovePlatformAdministrator;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdatePicture;
 using CodeDesignPlus.Net.Security.Abstractions;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
@@ -172,7 +174,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     /// <remarks>
     /// The residential complex goes in the body, so a user can be managed across all the complexes they belong to.
     /// If the user does not belong to the complex yet, they join it with that role. Giving a role the user already has changes nothing.
-    /// Only a platform administrator can give the platform administrator role.
+    /// The platform administrator role cannot be given here: it has its own operation.
     /// </remarks>
     /// <param name="id">The identifier of the user. Send the same one as <c>id</c> in the body.</param>
     /// <param name="data">The user, the role and the residential complex it applies to.</param>
@@ -222,6 +224,48 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
         var command = new RemoveRoleCommand(id, tenantId, role, user.IdUser);
 
         await mediator.Send(command, cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Makes a user a platform administrator
+    /// </summary>
+    /// <remarks>
+    /// Only a platform administrator can do it, and the account must be active. It does not depend on any residential complex.
+    /// If the user already is one, nothing changes.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The user is a platform administrator.</returns>
+    [HttpPost("{id}/platform-administrator")]
+    [Description("Dar a un usuario el rol de administrador de la plataforma")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> AddPlatformAdministrator(Guid id, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new AddPlatformAdministratorCommand(id), cancellationToken);
+
+        return NoContent();
+    }
+
+    /// <summary>
+    /// Removes the platform administrator role from a user
+    /// </summary>
+    /// <remarks>
+    /// Only a platform administrator can do it, also on their own account, as long as another active one is left.
+    /// The account is kept, even without residential complexes. If the user is not a platform administrator, nothing changes.
+    /// </remarks>
+    /// <param name="id">The identifier of the user.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>The user is not a platform administrator.</returns>
+    [HttpDelete("{id}/platform-administrator")]
+    [Description("Quitar a un usuario el rol de administrador de la plataforma")]
+    [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
+    public async Task<IActionResult> RemovePlatformAdministrator(Guid id, CancellationToken cancellationToken)
+    {
+        await mediator.Send(new RemovePlatformAdministratorCommand(id), cancellationToken);
 
         return NoContent();
     }

@@ -65,8 +65,21 @@ public class PlatformAdministratorRoleTest
         this.VerifyNothingWritten();
     }
 
+    [Fact]
+    public async Task AddRole_CallerIsPlatformAdministrator_IsNotGivenInsideATenant()
+    {
+        // Arrange
+        SetPlatformRoles(this.caller, PlatformAdministrator);
+
+        // Act
+        var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(() => this.RunAsync("add", PlatformAdministrator));
+
+        // Assert: a business rule, not a lack of permission.
+        Assert.Equal(Errors.PlatformAdministratorRoleIsNotGivenInATenant.Code, exception.Code);
+        this.VerifyNothingWritten();
+    }
+
     [Theory]
-    [InlineData("add")]
     [InlineData("remove")]
     [InlineData("leave")]
     public async Task Change_CallerIsPlatformAdministrator_Applies(string change)
@@ -182,7 +195,7 @@ public class PlatformAdministratorRoleTest
         this.pubsub.Verify(x => x.PublishAsync(It.IsAny<IReadOnlyList<IDomainEvent>>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // No operation of the service writes the platform roles: they come stored.
+    // The platform roles are only written by the repository, which is a mock here.
     private static void SetPlatformRoles(UserAggregate user, params Guid[] roles)
     {
         typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(user, roles.Select(x => x.ToString()).ToArray());

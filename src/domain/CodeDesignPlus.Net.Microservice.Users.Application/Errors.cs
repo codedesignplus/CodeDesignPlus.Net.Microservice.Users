@@ -51,7 +51,17 @@ public class Errors: IErrorCodes
     public static readonly Error PlatformAdministratorAccountIsRestricted = new("209");
 
     /// <summary>
-    /// La plataforma no se queda sin administrador: el ultimo activo no se borra ni se desactiva.
+    /// La plataforma no se queda sin administrador: al ultimo activo no se le quita el rol, ni se borra ni se desactiva.
     /// </summary>
     public static readonly Error LastPlatformAdministratorCannotBeRemoved = new("210");
+
+    /// <summary>
+    /// El rol de administrador de la plataforma solo se da a una cuenta activa.
+    /// </summary>
+    public static readonly Error PlatformAdministratorMustBeActive = new("211");
+
+    /// <summary>
+    /// El rol de administrador de la plataforma no se da dentro de un tenant: tiene su propia operacion.
+    /// </summary>
+    public static readonly Error PlatformAdministratorRoleIsNotGivenInATenant = new("212");
 }

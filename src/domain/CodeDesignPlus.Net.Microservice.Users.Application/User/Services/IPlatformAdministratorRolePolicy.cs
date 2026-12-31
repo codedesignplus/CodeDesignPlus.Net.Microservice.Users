@@ -16,6 +16,16 @@ public interface IPlatformAdministratorRolePolicy
     Task EnsureCanChangeAsync(IReadOnlyCollection<Guid> roles, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Checks that a role can be given inside a tenant. The platform administrator one never can: it does not hang from any.
+    /// </summary>
+    /// <param name="role">The role about to be given.</param>
+    /// <param name="cancellationToken">Cancellation token.</param>
+    /// <returns>A task that ends when the check passes.</returns>
+    /// <exception cref="ForbiddenException">It is the platform administrator role and the signed-in user does not have it.</exception>
+    /// <exception cref="CodeDesignPlusException">It is the platform administrator role.</exception>
+    Task EnsureCanGiveInTenantAsync(Guid role, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Checks that the signed-in user can change or delete an account. Every account but the one of a platform administrator passes.
     /// </summary>
     /// <param name="account">The account, as it is stored.</param>

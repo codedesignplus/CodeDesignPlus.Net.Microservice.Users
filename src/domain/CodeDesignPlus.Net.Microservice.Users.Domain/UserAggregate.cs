@@ -212,9 +212,24 @@ public class UserAggregate(Guid id) : AggregateRootBase(id)
         UpdatedBy = updateBy;
         UpdatedAt = SystemClock.Instance.GetCurrentInstant();
 
-        var leQuedaEnOtra = Tenants.Exists(x => x.Id != tenantId && x.Roles.Contains(role));
+        var leQuedaEnOtra = HasRoleOutside(tenantId, role);
 
         this.AddEvent(RoleRemovedToUserDomainEvent.Create(Id, DisplayName, tenantId, role, leQuedaEnOtra));
+    }
+
+    /// <summary>
+    /// Si el usuario tiene un rol fuera de una copropiedad: en otra, o como rol de plataforma.
+    /// </summary>
+    /// <remarks>
+    /// Es lo que decide si sigue en el grupo del proveedor de identidad, que es global.
+    /// </remarks>
+    /// <param name="tenantId">La copropiedad que no cuenta, o <see cref="Guid.Empty"/> para contarlas todas.</param>
+    /// <param name="role">El id del rol en el catalogo.</param>
+    /// <returns><c>true</c> si le queda en algun otro lado.</returns>
+    public bool HasRoleOutside(Guid tenantId, Guid role)
+    {
+        return Tenants.Exists(x => x.Id != tenantId && x.Roles.Contains(role))
+            || Roles.Any(x => Guid.TryParse(x, out var value) && value == role);
     }
 
     /// <summary>
@@ -239,7 +254,7 @@ public class UserAggregate(Guid id) : AggregateRootBase(id)
 
         foreach (var role in tenant.Roles)
         {
-            var stillHasItElsewhere = Tenants.Exists(x => x.Roles.Contains(role));
+            var stillHasItElsewhere = HasRoleOutside(tenantId, role);
 
             this.AddEvent(RoleRemovedToUserDomainEvent.Create(Id, DisplayName, tenantId, role, stillHasItElsewhere));
         }

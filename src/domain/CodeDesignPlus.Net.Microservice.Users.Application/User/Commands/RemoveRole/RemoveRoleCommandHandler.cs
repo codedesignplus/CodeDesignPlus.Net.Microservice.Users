@@ -28,8 +28,7 @@ public class RemoveRoleCommandHandler(IUserRepository repository, IPlatformAdmin
         // que se leyo al principio todavia tiene el rol puesto.
         var despues = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 
-        var leQuedaEnOtra = despues is not null
-            && despues.Tenants.Exists(x => x.Id != request.TenantId && x.Roles.Contains(request.Role));
+        var leQuedaEnOtra = despues is not null && despues.HasRoleOutside(request.TenantId, request.Role);
 
         await pubsub.PublishAsync(
             [RoleRemovedToUserDomainEvent.Create(aggregate.Id, aggregate.DisplayName, request.TenantId, request.Role, leQuedaEnOtra)],

@@ -244,6 +244,26 @@ public class UserAggregateTest
     }
 
     [Fact]
+    public void RemovePurgedTenant_RoleIsAlsoAPlatformOne_SaysItIsLeftElsewhere()
+    {
+        // Arrange
+        var purged = Guid.NewGuid();
+        var role = Guid.NewGuid();
+        var user = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john.doe@example.com", "1234567890", null, "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
+
+        user.AddTenant(purged, "Malpelo XXI", Guid.NewGuid());
+        user.AddRole(purged, role, Guid.NewGuid());
+        typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(user, new[] { role.ToString() });
+        user.GetAndClearEvents();
+
+        // Act
+        user.RemovePurgedTenant(purged);
+
+        // Assert
+        Assert.True(user.GetAndClearEvents().OfType<RoleRemovedToUserDomainEvent>().Single().StillHasItElsewhere);
+    }
+
+    [Fact]
     public void RemovePurgedTenant_NotAMember_ThrowsTenantNotFound()
     {
         // Arrange

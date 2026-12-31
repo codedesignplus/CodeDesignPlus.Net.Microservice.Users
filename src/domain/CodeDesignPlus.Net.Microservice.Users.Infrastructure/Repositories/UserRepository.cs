@@ -1,4 +1,5 @@
 using CodeDesignPlus.Net.Microservice.Users.Domain.Entities;
+using MongoDB.Bson;
 
 namespace CodeDesignPlus.Net.Microservice.Users.Infrastructure.Repositories;
 
@@ -10,10 +11,7 @@ public class UserRepository(IServiceProvider serviceProvider, IOptions<MongoOpti
     {
         var account = Builders<UserAggregate>.Filter.Eq(x => x.Id, id);
 
-        var others = Builders<UserAggregate>.Filter.Ne(x => x.Id, id)
-            & Builders<UserAggregate>.Filter.Eq(x => x.IsActive, true)
-            & Builders<UserAggregate>.Filter.Eq(x => x.IsDeleted, false)
-            & Builders<UserAggregate>.Filter.AnyEq(x => x.Roles, role.ToString());
+        var others = OtherActiveHolders(id, role);
 
         var collection = GetCollection<UserAggregate>();
 
@@ -34,6 +32,118 @@ public class UserRepository(IServiceProvider serviceProvider, IOptions<MongoOpti
         await collection.UpdateOneAsync(account, Builders<UserAggregate>.Update.Set(x => x.IsActive, true), cancellationToken: CancellationToken.None);
 
         return false;
+    }
+
+    /// <inheritdoc/>
+    public async Task<RoleAssignmentResult> AddPlatformRoleAsync(Guid id, Guid role, Guid updatedBy, CancellationToken cancellationToken)
+    {
+        var account = ActiveAccounts() & Builders<UserAggregate>.Filter.Eq(x => x.Id, id);
+
+        var update = Builders<UserAggregate>.Update
+            .AddToSet(x => x.Roles, role.ToString())
+            .Set(x => x.UpdatedBy, updatedBy)
+            .Set(x => x.UpdatedAt, SystemClock.Instance.GetCurrentInstant());
+
+        var collection = GetCollection<UserAggregate>();
+
+        // Que este activa y que no lo tenga van en el filtro: sin ventana entre comprobar y escribir, y sin cambiar la
+        // auditoria de quien ya lo tenia.
+        var result = await collection.UpdateOneAsync(account & Builders<UserAggregate>.Filter.Not(HasPlatformRole(role)), update, cancellationToken: cancellationToken);
+
+        if (result.ModifiedCount > 0)
+        {
+            return RoleAssignmentResult.Applied;
+        }
+
+        var alreadyHasIt = await collection.Find(account & HasPlatformRole(role)).AnyAsync(cancellationToken);
+
+        return alreadyHasIt ? RoleAssignmentResult.NothingToDo : RoleAssignmentResult.AccountNotActive;
+    }
+
+    /// <inheritdoc/>
+    public async Task<RoleAssignmentResult> RemovePlatformRoleUnlessLastAsync(Guid id, Guid role, Guid updatedBy, CancellationToken cancellationToken)
+    {
+        var holder = Builders<UserAggregate>.Filter.Eq(x => x.Id, id) & HasPlatformRole(role);
+        var others = OtherActiveHolders(id, role);
+
+        var collection = GetCollection<UserAggregate>();
+
+        // El caso normal del ultimo se rechaza sin haber tocado su cuenta.
+        if (await collection.Find(holder & ActiveAccounts()).AnyAsync(cancellationToken) && !await collection.Find(others).AnyAsync(cancellationToken))
+        {
+            return RoleAssignmentResult.LastHolder;
+        }
+
+        var removal = Builders<UserAggregate>.Update
+            .Pull(x => x.Roles, role.ToString())
+            .Set(x => x.UpdatedBy, updatedBy)
+            .Set(x => x.UpdatedAt, SystemClock.Instance.GetCurrentInstant());
+
+        // Desde aqui sin el token de quien llama: una cancelacion a medias quitaria el rol sin volver a contar.
+        var before = await collection.FindOneAndUpdateAsync(holder, removal, cancellationToken: CancellationToken.None);
+
+        if (before is null)
+        {
+            return RoleAssignmentResult.NothingToDo;
+        }
+
+        if (!before.IsActive || await collection.Find(others).AnyAsync(CancellationToken.None))
+        {
+            return RoleAssignmentResult.Applied;
+        }
+
+        var restore = Builders<UserAggregate>.Update
+            .AddToSet(x => x.Roles, role.ToString())
+            .Set(x => x.UpdatedBy, before.UpdatedBy)
+            .Set(x => x.UpdatedAt, before.UpdatedAt);
+
+        await collection.UpdateOneAsync(Builders<UserAggregate>.Filter.Eq(x => x.Id, id), restore, cancellationToken: CancellationToken.None);
+
+        return RoleAssignmentResult.LastHolder;
+    }
+
+    /// <summary>
+    /// Guarda el usuario entero menos sus roles de plataforma, que solo cambian con sus dos operaciones atomicas.
+    /// </summary>
+    /// <remarks>
+    /// Reemplazar el documento devolveria los roles que se leyeron: guardar el perfil a la vez que se da o se quita el rol
+    /// desharia ese cambio sin que nadie lo viera.
+    /// </remarks>
+    /// <typeparam name="TEntity">El tipo de la entidad.</typeparam>
+    /// <param name="entity">La entidad.</param>
+    /// <param name="cancellationToken">Token de cancelacion.</param>
+    /// <returns>Una tarea que termina al guardar.</returns>
+    public new Task UpdateAsync<TEntity>(TEntity entity, CancellationToken cancellationToken)
+        where TEntity : class, IEntityBase
+    {
+        if (entity is not UserAggregate user)
+        {
+            return base.UpdateAsync(entity, cancellationToken);
+        }
+
+        var document = user.ToBsonDocument();
+
+        document.Remove("_id");
+        document.Remove(nameof(UserAggregate.Roles));
+
+        var filter = Builders<UserAggregate>.Filter.Eq(x => x.Id, user.Id) & Builders<UserAggregate>.Filter.Eq(x => x.IsDeleted, false);
+
+        return GetCollection<UserAggregate>().UpdateOneAsync(filter, new BsonDocument("$set", document), cancellationToken: cancellationToken);
+    }
+
+    private static FilterDefinition<UserAggregate> ActiveAccounts()
+    {
+        return Builders<UserAggregate>.Filter.Eq(x => x.IsActive, true) & Builders<UserAggregate>.Filter.Eq(x => x.IsDeleted, false);
+    }
+
+    private static FilterDefinition<UserAggregate> HasPlatformRole(Guid role)
+    {
+        return Builders<UserAggregate>.Filter.AnyEq(x => x.Roles, role.ToString());
+    }
+
+    private static FilterDefinition<UserAggregate> OtherActiveHolders(Guid id, Guid role)
+    {
+        return Builders<UserAggregate>.Filter.Ne(x => x.Id, id) & ActiveAccounts() & HasPlatformRole(role);
     }
 
     /// <inheritdoc/>

@@ -30,7 +30,7 @@ public class AddRoleCommandHandler(
     {
         ApplicationGuard.IsNull(request, Errors.InvalidRequest);
 
-        await rolePolicy.EnsureCanChangeAsync([request.Role], cancellationToken);
+        await rolePolicy.EnsureCanGiveInTenantAsync(request.Role, cancellationToken);
 
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 

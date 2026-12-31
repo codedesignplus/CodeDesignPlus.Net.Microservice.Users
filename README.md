@@ -170,7 +170,9 @@ Base path: `/api`
 | POST   | `/api/User/{id}/tenant`         | Add tenant membership                            | Bearer  |
 | DELETE | `/api/User/{id}/tenant/{tid}`   | Remove tenant membership                         | Bearer  |
 | POST   | `/api/User/{id}/role`           | Add role to user                                 | Bearer  |
-| DELETE | `/api/User/{id}/role/{role}`    | Remove role from user                            | Bearer  |
+| DELETE | `/api/User/{id}/role/{role}/tenant/{tenantId}` | Remove role from user in a tenant | Bearer  |
+| POST   | `/api/User/{id}/platform-administrator` | Give the platform administrator role     | Bearer, platform administrator |
+| DELETE | `/api/User/{id}/platform-administrator` | Remove the platform administrator role   | Bearer, platform administrator |
 | DELETE | `/api/User/{id}`                | Soft-delete user                                 | Bearer  |
 
 All endpoints return RFC 7807 Problem Details on error. List responses use `Pagination<T>`.

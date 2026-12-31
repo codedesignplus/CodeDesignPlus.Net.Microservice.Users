@@ -11,6 +11,8 @@
     "207": "O pedido de cadastro não traz todos os dados que o formulário pede: nomes, sobrenomes, e-mail, telefone e documento.",
     "208": "Somente um administrador da plataforma pode atribuir ou remover este papel.",
     "209": "Somente um administrador da plataforma pode alterar esta conta.",
-    "210": "É o único administrador da plataforma. Nomeie outro antes de excluir ou desativar esta conta."
+    "210": "É o único administrador ativo da plataforma. Nomeie outro antes de remover o papel desta conta, excluí-la ou desativá-la.",
+    "211": "Esta conta está desativada. Ative-a antes de atribuir a ela o papel de administrador da plataforma.",
+    "212": "O papel de administrador da plataforma não pode ser atribuído dentro de um condomínio."
   }
 }

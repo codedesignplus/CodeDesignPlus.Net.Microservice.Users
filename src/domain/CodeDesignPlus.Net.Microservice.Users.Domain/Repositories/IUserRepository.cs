@@ -18,6 +18,33 @@ public interface IUserRepository : IRepositoryBase
     Task<bool> DeactivateUnlessLastAsync(Guid id, Guid role, CancellationToken cancellationToken);
 
     /// <summary>
+    /// Da un rol de plataforma a una cuenta activa, sin reescribir el documento entero.
+    /// </summary>
+    /// <remarks>
+    /// Si ya lo tenia no se escribe nada: <c>UpdatedBy</c> y <c>UpdatedAt</c> siguen diciendo quien se lo dio.
+    /// </remarks>
+    /// <param name="id">La cuenta.</param>
+    /// <param name="role">El id del rol de plataforma en el catalogo.</param>
+    /// <param name="updatedBy">Quien lo da.</param>
+    /// <param name="cancellationToken">Token de cancelacion.</param>
+    /// <returns><c>Applied</c>, <c>NothingToDo</c> si ya lo tenia o <c>AccountNotActive</c>.</returns>
+    Task<RoleAssignmentResult> AddPlatformRoleAsync(Guid id, Guid role, Guid updatedBy, CancellationToken cancellationToken);
+
+    /// <summary>
+    /// Quita un rol de plataforma a una cuenta, salvo que sea la unica activa que lo tiene.
+    /// </summary>
+    /// <remarks>
+    /// Escribe y despues vuelve a contar, como <see cref="DeactivateUnlessLastAsync"/> y con la misma cuenta: vale tambien
+    /// si a la vez se desactiva o se borra otra. A una cuenta inactiva se le quita siempre, porque no cuenta.
+    /// </remarks>
+    /// <param name="id">La cuenta.</param>
+    /// <param name="role">El id del rol de plataforma en el catalogo.</param>
+    /// <param name="updatedBy">Quien lo quita.</param>
+    /// <param name="cancellationToken">Token de cancelacion.</param>
+    /// <returns><c>Applied</c>, <c>NothingToDo</c> si no lo tenia o <c>LastHolder</c>.</returns>
+    Task<RoleAssignmentResult> RemovePlatformRoleUnlessLastAsync(Guid id, Guid role, Guid updatedBy, CancellationToken cancellationToken);
+
+    /// <summary>
     /// Anade un rol al usuario en una copropiedad, sin reescribir el documento entero.
     /// </summary>
     /// <remarks>

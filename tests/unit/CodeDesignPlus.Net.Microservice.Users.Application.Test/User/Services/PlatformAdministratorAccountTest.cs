@@ -355,7 +355,7 @@ public class PlatformAdministratorAccountTest
         this.repository.Verify(x => x.DeleteAsync<UserAggregate>(It.IsAny<Guid>(), It.IsAny<CancellationToken>()), Times.Never);
     }
 
-    // No operation of the service writes the platform roles: they come stored.
+    // The platform roles are only written by the repository, which is a mock here.
     private static void MakePlatformAdministrator(UserAggregate user)
     {
         typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(user, new[] { PlatformAdministrator.ToString() });

@@ -14,4 +14,4 @@ Las filas `sin clasificar` son anteriores a esta regla y se revisan al trabajar 
 
 | Enum | Solución | Clasificación | Justificación |
 |---|---|---|---|
-| RoleAssignmentResult | CodeDesignPlus.Net.Microservice.Users | enum | `AddRoleCommandHandler` falla con `TenantNotFound` y no publica con `NothingToDo`; `RemoveRoleCommandHandler` no publica con ninguno de los dos |
+| RoleAssignmentResult | CodeDesignPlus.Net.Microservice.Users | enum | `AddRoleCommandHandler` falla con `TenantNotFound` y no publica con `NothingToDo`; `RemoveRoleCommandHandler` no publica con ninguno de los dos; `AddPlatformAdministratorCommandHandler` rechaza `AccountNotActive` y `RemovePlatformAdministratorCommandHandler`, `LastHolder` |

@@ -4,7 +4,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
 /// En que quedo un intento de asignar o retirar un rol.
 /// </summary>
 /// <remarks>
-/// Son tres desenlaces y no un booleano porque dos de ellos no significan lo mismo: que el rol ya
+/// No es un booleano porque no aplicar el cambio no siempre significa lo mismo: que el rol ya
 /// estuviera es no tener nada que hacer, y que la copropiedad no sea del usuario es un error de quien
 /// llamo. Con un booleano los dos devolvian <c>false</c> y el segundo pasaba desapercibido.
 /// </remarks>
@@ -24,4 +24,14 @@ public enum RoleAssignmentResult
     /// El usuario no pertenece a esa copropiedad, asi que no puede tener un rol en ella.
     /// </summary>
     TenantNotFound,
+
+    /// <summary>
+    /// La cuenta no existe o no esta activa, y un rol de plataforma solo se da a una activa.
+    /// </summary>
+    AccountNotActive,
+
+    /// <summary>
+    /// Es la unica cuenta activa con ese rol de plataforma, y se queda con el.
+    /// </summary>
+    LastHolder,
 }

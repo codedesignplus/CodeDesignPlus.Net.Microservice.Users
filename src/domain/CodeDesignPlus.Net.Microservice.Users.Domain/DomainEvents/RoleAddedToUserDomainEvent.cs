@@ -14,7 +14,7 @@ public class RoleAddedToUserDomainEvent(
     public string? DisplayName { get; } = displayName;
 
     /// <summary>
-    /// La copropiedad en la que el usuario pasa a tener ese rol.
+    /// La copropiedad en la que el usuario pasa a tener ese rol, o <see cref="Guid.Empty"/> si es un rol de plataforma.
     /// </summary>
     /// <remarks>
     /// El proveedor de identidad no sabe que es una copropiedad, asi que quien consuma este evento para

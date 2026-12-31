@@ -376,7 +376,7 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
     }
 
     /// <summary>
-    /// Stores the account directly: no operation of the service gives a platform role.
+    /// Stores the account directly: so the test does not depend on the operation that gives the role.
     /// </summary>
     private async Task<Guid> StorePlatformAdministratorAsync()
     {
