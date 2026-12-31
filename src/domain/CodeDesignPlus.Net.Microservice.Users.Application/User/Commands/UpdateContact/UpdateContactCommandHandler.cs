@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateContact;
 
-public class UpdateContactCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateContactCommand>
+public class UpdateContactCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateContactCommand>
 {
     public async ValueTask<Unit> Handle(UpdateContactCommand request, CancellationToken cancellationToken)
     {
@@ -9,6 +9,8 @@ public class UpdateContactCommandHandler(IUserRepository repository, IUserContex
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
+
+        await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
         aggregate.UpdateContactInfo(request.Address, request.City, request.State, request.Country, request.PostalCode, request.Phone, request.Email, user.IdUser);
 

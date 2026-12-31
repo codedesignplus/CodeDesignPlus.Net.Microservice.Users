@@ -9,6 +9,7 @@
     "205": "Já existe um usuário com esse e-mail: procure-o e use a conta dele.",
     "206": "O e-mail «{0}» é de uma conta do Kappali que foi desativada manualmente e não é reativada sozinha. Peça que a ativem antes de cadastrá-la.",
     "207": "O pedido de cadastro não traz todos os dados que o formulário pede: nomes, sobrenomes, e-mail, telefone e documento.",
-    "208": "Somente um administrador da plataforma pode atribuir ou remover este papel."
+    "208": "Somente um administrador da plataforma pode atribuir ou remover este papel.",
+    "209": "Somente um administrador da plataforma pode alterar esta conta."
   }
 }

@@ -19,7 +19,7 @@ namespace CodeDesignPlus.Net.Microservice.Users.Rest.Controllers;
 [Route("api/[controller]")]
 [ApiController]
 [Description("Usuarios")]
-public class UserController(IMediator mediator, IMapper mapper, IUserContext user) : ControllerBase
+public class UserController(IMediator mediator, IMapper mapper, IUserContext user, IPlatformAdministratorRolePolicy rolePolicy) : ControllerBase
 {
     /// <summary>
     /// Lists the users
@@ -90,6 +90,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPut("{id}")]
     [Description("Actualizar un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateUser(Guid id, [FromBody] UpdateUserDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -108,6 +109,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpDelete("{id}")]
     [Description("Eliminar un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> DeleteUser(Guid id, CancellationToken cancellationToken)
     {
         await mediator.Send(new DeleteUserCommand(id), cancellationToken);
@@ -128,8 +130,12 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPost("{id}/tenant")]
     [Description("Agregar un usuario a una copropiedad")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> AddTenant(Guid id, [FromBody] AddTenantDto data, CancellationToken cancellationToken)
     {
+        // Se comprueba aqui y no en el comando: ese mismo comando lo envian la compra y los demas servicios, sin sesion.
+        await rolePolicy.EnsureCanChangeAccountAsync(id, cancellationToken);
+
         data.UserId = id;
 
         await mediator.Send(mapper.Map<AddTenantCommand>(data), cancellationToken);
@@ -178,6 +184,9 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> AddRole(Guid id, [FromBody] AddRoleDto data, CancellationToken cancellationToken)
     {
+        // Se comprueba aqui y no en el comando: ese mismo comando lo envian la compra y los demas servicios, sin sesion.
+        await rolePolicy.EnsureCanChangeAccountAsync(id, cancellationToken);
+
         // Quien asigna el rol sale del token, nunca de la ruta ni del cuerpo.
         data.IdUser = user.IdUser;
 
@@ -205,6 +214,9 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> RemoveRole(Guid id, Guid role, Guid tenantId, CancellationToken cancellationToken)
     {
+        // Se comprueba aqui y no en el comando: ese mismo comando lo envian la compra y los demas servicios, sin sesion.
+        await rolePolicy.EnsureCanChangeAccountAsync(id, cancellationToken);
+
         // Se retira solo de esa copropiedad. En las demas el usuario lo conserva, y por eso la ruta la
         // nombra en vez de darla por supuesta.
         var command = new RemoveRoleCommand(id, tenantId, role, user.IdUser);
@@ -224,6 +236,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPatch("{id}/contact")]
     [Description("Actualizar la información de contacto de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateContact(Guid id, [FromBody] UpdateContactDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -243,6 +256,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPatch("{id}/job")]
     [Description("Actualizar la información laboral de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateJob(Guid id, [FromBody] UpdateJobDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -265,6 +279,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPut("{id}/profile")]
     [Description("Actualizar el perfil de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdateProfile(Guid id, [FromBody] UpdateProfileDto data, CancellationToken cancellationToken)
     {
         data.Id = id;
@@ -287,6 +302,7 @@ public class UserController(IMediator mediator, IMapper mapper, IUserContext use
     [HttpPatch("{id}/picture")]
     [Description("Cambiar la foto de perfil de un usuario")]
     [ProducesResponseType(StatusCodes.Status204NoContent)]
+    [ProducesResponseType<ProblemDetails>(StatusCodes.Status403Forbidden)]
     public async Task<IActionResult> UpdatePicture(Guid id, [FromBody] UpdatePictureDto data, CancellationToken cancellationToken)
     {
         var command = mapper.Map<UpdatePictureCommand>(data);

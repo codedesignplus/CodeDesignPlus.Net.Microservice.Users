@@ -87,7 +87,7 @@ public class DocumentCheckDigitTest
         // Arrange
         var user = this.ExistingUser();
         var command = new UpdateUserCommand(user.Id, "John", "Doe", "JD", "john@fake.com", "3105550131", "901888777-5", TaxId, true);
-        var handler = new UpdateUserCommandHandler(repository.Object, userContext.Object, pubSub.Object, cache.Object, Configured);
+        var handler = new UpdateUserCommandHandler(repository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContext.Object, pubSub.Object, cache.Object, Configured);
 
         // Act
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
@@ -105,7 +105,7 @@ public class DocumentCheckDigitTest
         var contact = ContactInfo.Create("Street 1", "City", "State", "Country", "110111", "3105550131", ["john@fake.com"]);
         var job = JobInfo.Create("Title", "Company", "Department", "1", "Type", SystemClock.Instance.GetCurrentInstant(), "Office");
         var command = new UpdateProfileCommand(user.Id, "John", "Doe", "JD", "john@fake.com", "3105550131", "900765432", TaxId, true, contact, job);
-        var handler = new UpdateProfileCommandHandler(repository.Object, userContext.Object, pubSub.Object, cache.Object, Configured);
+        var handler = new UpdateProfileCommandHandler(repository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContext.Object, pubSub.Object, cache.Object, Configured);
 
         // Act
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));

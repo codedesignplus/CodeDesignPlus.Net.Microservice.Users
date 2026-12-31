@@ -18,7 +18,7 @@ public class UpdateContactCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateContactCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateContactCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -36,7 +36,7 @@ public class UpdateContactCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateContactCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateContactCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new UpdateContactCommand(Guid.NewGuid(), "123 Main St", "Sample City", "Sample State", "Sample Country", "12345", "123-456-7890", ["fake@fake.com"]);
 
@@ -59,7 +59,7 @@ public class UpdateContactCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateContactCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateContactCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var command = new UpdateContactCommand(Guid.NewGuid(), "123 Main St", "Sample City", "Sample State", "Sample Country", "12345", "123-456-7890", ["fake@fake.com"]);
 

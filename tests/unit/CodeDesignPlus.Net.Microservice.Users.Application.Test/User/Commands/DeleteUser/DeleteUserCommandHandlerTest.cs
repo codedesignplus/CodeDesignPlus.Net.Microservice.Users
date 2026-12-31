@@ -15,7 +15,7 @@ public class DeleteUserCommandHandlerTest
         var mockPubSub = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
 
-        var handler = new DeleteUsersCommandHandler(mockRepository.Object, mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
+        var handler = new DeleteUsersCommandHandler(mockRepository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -39,7 +39,7 @@ public class DeleteUserCommandHandlerTest
             .Setup(x => x.FindAsync<UserAggregate>(It.IsAny<Guid>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync((UserAggregate)null!);
 
-        var handler = new DeleteUsersCommandHandler(mockRepository.Object, mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
+        var handler = new DeleteUsersCommandHandler(mockRepository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(command, CancellationToken.None));
@@ -65,7 +65,7 @@ public class DeleteUserCommandHandlerTest
         mockRepository.Setup(x => x.FindAsync<UserAggregate>(userId, It.IsAny<CancellationToken>()))
                       .ReturnsAsync(aggregate);
 
-        var handler = new DeleteUsersCommandHandler(mockRepository.Object, mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
+        var handler = new DeleteUsersCommandHandler(mockRepository.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), mockUserContext.Object, mockPubSub.Object, cacheManagerMock.Object);
 
         // Act
         await handler.Handle(command, CancellationToken.None);

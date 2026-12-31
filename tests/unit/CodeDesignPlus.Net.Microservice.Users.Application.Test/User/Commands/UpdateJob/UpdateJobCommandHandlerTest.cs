@@ -18,7 +18,7 @@ public class UpdateJobCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateJobCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateJobCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         // Act & Assert
         var exception = await Assert.ThrowsAsync<CodeDesignPlusException>(async () => await handler.Handle(null!, CancellationToken.None));
@@ -36,7 +36,7 @@ public class UpdateJobCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateJobCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateJobCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var request = new UpdateJobCommand(
             Id: Guid.NewGuid(),
@@ -68,7 +68,7 @@ public class UpdateJobCommandHandlerTest
         var userContextMock = new Mock<IUserContext>();
         var pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        var handler = new UpdateJobCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
+        var handler = new UpdateJobCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object);
 
         var request = new UpdateJobCommand(
            Id: Guid.NewGuid(),

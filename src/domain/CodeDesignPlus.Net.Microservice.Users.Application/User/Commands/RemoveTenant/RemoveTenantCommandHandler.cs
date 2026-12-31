@@ -10,6 +10,8 @@ public class RemoveTenantCommandHandler(IUserRepository repository, IPlatformAdm
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
 
+        await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
+
         // Salir de la copropiedad quita todos los roles que se tenian en ella.
         await rolePolicy.EnsureCanChangeAsync(aggregate.Tenants.Find(x => x.Id == request.IdTenant)?.Roles ?? [], cancellationToken);
 

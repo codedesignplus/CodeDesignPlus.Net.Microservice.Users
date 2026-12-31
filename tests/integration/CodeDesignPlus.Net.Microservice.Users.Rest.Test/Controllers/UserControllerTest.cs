@@ -1,5 +1,7 @@
 using System;
 using CodeDesignPlus.Net.Core.Abstractions.Models.Pager;
+using CodeDesignPlus.Net.Microservice.Users.Domain;
+using CodeDesignPlus.Net.Microservice.Users.Domain.Repositories;
 using CodeDesignPlus.Net.Microservice.Users.Rest.Test.Helpers;
 using CodeDesignPlus.Net.Security.Abstractions;
 using Microsoft.Extensions.DependencyInjection;
@@ -325,6 +327,69 @@ public class UserControllerTest : ServerBase<Program>, IClassFixture<Server<Prog
         var response = await this.SendAsync($"http://localhost/api/User/{userCreated.Id}/role/{PlatformAdministrator}/tenant/{Copropiedad}", null, HttpMethod.Delete, "es");
 
         await AssertForbiddenAsync(response);
+    }
+
+    [Theory]
+    [InlineData("DELETE", "")]
+    [InlineData("PUT", "")]
+    [InlineData("PATCH", "/contact")]
+    [InlineData("PATCH", "/job")]
+    [InlineData("PUT", "/profile")]
+    [InlineData("PATCH", "/picture")]
+    [InlineData("POST", "/tenant")]
+    [InlineData("DELETE", "/tenant/20d2459d-674e-476e-adb4-dcb0f7a224fa")]
+    [InlineData("POST", "/role")]
+    [InlineData("DELETE", "/role/7c0e9a51-2f4d-4b8e-a6c3-5d1f8e2b9a04/tenant/20d2459d-674e-476e-adb4-dcb0f7a224fa")]
+    public async Task Write_AccountOfAPlatformAdministratorWithoutBeingOne_Returns403(string method, string path)
+    {
+        var id = await this.StorePlatformAdministratorAsync();
+
+        var contact = Domain.ValueObjects.ContactInfo.Create("123 Main St", "City", "State", "Country", "12345", "123-456-7890", ["fake@fake.com"]);
+        var job = Domain.ValueObjects.JobInfo.Create("Engineer", "TechCorp", "IT", "12345", "Full-Time", SystemClock.Instance.GetCurrentInstant(), "HQ");
+
+        object? body = path switch
+        {
+            "" when method == "PUT" => new UpdateUserDto { Id = id, FirstName = "Bart", LastName = "Simpson", DisplayName = "Bart", Email = UniqueEmail("bart"), Phone = "+573001234500", DocumentNumber = "1023456782", DocumentType = CitizenshipCard, IsActive = false },
+            "/contact" => new UpdateContactDto { Id = id, Address = "123 Main St", City = "City", State = "State", Country = "Country", PostalCode = "12345", Phone = "123-456-7890", Email = ["fake@fake.com"] },
+            "/job" => new UpdateJobDto { Id = id, JobTitle = "Engineer", CompanyName = "TechCorp", Department = "IT", EmployeeId = "1", EmployeeType = "Full-Time", EmployHireDate = SystemClock.Instance.GetCurrentInstant(), OfficeLocation = "HQ" },
+            "/profile" => new UpdateProfileDto { Id = id, FirstName = "Bart", LastName = "Simpson", DisplayName = "Bart", Email = UniqueEmail("bart"), Phone = "+573001234500", DocumentNumber = "1023456782", DocumentType = CitizenshipCard, IsActive = false, Contact = contact, Job = job },
+            "/picture" => new UpdatePictureDto { UserId = id, FileId = Guid.NewGuid(), Name = "picture.png", Target = "users" },
+            "/tenant" => new AddTenantDto { UserId = id, Tenant = new TenantDto { Id = Guid.NewGuid(), Name = "Other" } },
+            "/role" => new AddRoleDto { Id = id, TenantId = Copropiedad, Role = Administrador },
+            _ => null
+        };
+
+        var content = body is null ? null : new StringContent(JsonSerializer.Serialize(body), Encoding.UTF8, "application/json");
+
+        var response = await this.SendAsync($"http://localhost/api/User/{id}{path}", content, new HttpMethod(method), "es");
+        var answer = await response.Content.ReadAsStringAsync();
+
+        Assert.True(response.StatusCode == HttpStatusCode.Forbidden, $"{(int)response.StatusCode}: {answer}");
+        Assert.Contains("\"error_code\":\"209\"", answer);
+        Assert.Contains("Solo un administrador de la plataforma puede cambiar esta cuenta.", answer);
+
+        var user = await this.GetRecordAsync(id);
+
+        Assert.True(user.IsActive);
+        Assert.Equal("Joe", user.FirstName);
+        Assert.Equal([Owner], Assert.Single(user.Tenants).Roles);
+    }
+
+    /// <summary>
+    /// Stores the account directly: no operation of the service gives a platform role.
+    /// </summary>
+    private async Task<Guid> StorePlatformAdministratorAsync()
+    {
+        var aggregate = UserAggregate.Create(Guid.NewGuid(), "Joe", "Doe", UniqueEmail("joe"), "+573001234567", "Joe Doe", "1023456781", CitizenshipCard, true, Domain.ValueObjects.DocumentCheckDigitRules.None);
+
+        aggregate.AddTenant(Copropiedad, "Malpelo XXI", aggregate.Id);
+        aggregate.AddRole(Copropiedad, Owner, aggregate.Id);
+
+        typeof(UserAggregate).GetProperty(nameof(UserAggregate.Roles))!.SetValue(aggregate, new[] { PlatformAdministrator.ToString() });
+
+        await this.Services.GetRequiredService<IUserRepository>().CreateAsync(aggregate, CancellationToken.None);
+
+        return aggregate.Id;
     }
 
     private static async Task AssertForbiddenAsync(HttpResponseMessage response)

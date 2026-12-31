@@ -15,6 +15,7 @@ using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateUser
 using CodeDesignPlus.Net.Microservice.Users.Application.User.DataTransferObjects;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetAllUsers;
 using CodeDesignPlus.Net.Microservice.Users.Application.User.Queries.GetUsersById;
+using CodeDesignPlus.Net.Microservice.Users.Application.User.Services;
 using CodeDesignPlus.Net.Microservice.Users.Domain;
 using CodeDesignPlus.Net.Microservice.Users.Domain.ValueObjects;
 using CodeDesignPlus.Net.Microservice.Users.Rest.Controllers;
@@ -30,6 +31,7 @@ public class UserControllerTest
     private readonly Mock<IMediator> mediatorMock;
     private readonly Mock<IMapper> mapperMock;
     private readonly Mock<IUserContext> userContextMock;
+    private readonly Mock<IPlatformAdministratorRolePolicy> rolePolicyMock = new();
     private readonly UserController controller;
 
     private readonly UserAggregate aggregate;
@@ -43,7 +45,7 @@ public class UserControllerTest
         userContextMock.SetupGet(x => x.Tenant).Returns(Guid.Parse("20d2459d-674e-476e-adb4-dcb0f7a224fa"));
         userContextMock.SetupGet(x => x.IdUser).Returns(Guid.NewGuid());
 
-        controller = new UserController(mediatorMock.Object, mapperMock.Object, userContextMock.Object);
+        controller = new UserController(mediatorMock.Object, mapperMock.Object, userContextMock.Object, rolePolicyMock.Object);
 
         this.aggregate = UserAggregate.Create(Guid.NewGuid(), "John", "Doe", "john@fake.com", "1234567890", "JD", "1234567890", new DocumentType(Guid.NewGuid(), "Cédula de Ciudadanía", "CC"), true, DocumentCheckDigitRules.None);
         this.userDto = new()

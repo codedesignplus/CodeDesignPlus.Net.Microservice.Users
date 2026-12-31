@@ -1,7 +1,7 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Services;
 
 /// <summary>
-/// Lets only a platform administrator give or remove that role.
+/// Lets only a platform administrator give or remove that role and change the account of another one.
 /// </summary>
 /// <remarks>
 /// The signed-in user comes from the token and its roles from the database: the platform ones, in
@@ -27,6 +27,34 @@ public sealed class PlatformAdministratorRolePolicy(IUserRepository repository, 
         }
     }
 
+    /// <inheritdoc/>
+    public async Task EnsureCanChangeAccountAsync(UserAggregate account, CancellationToken cancellationToken)
+    {
+        // The signed-in user is only read when the account needs it: any other one costs nothing.
+        if (!this.HasPlatformAdministratorRole(account))
+        {
+            return;
+        }
+
+        var allowed = account.Id == user.IdUser ? account.IsActive : await this.IsPlatformAdministratorAsync(user.IdUser, cancellationToken);
+
+        if (!allowed)
+        {
+            throw new ForbiddenException(Errors.PlatformAdministratorAccountIsRestricted);
+        }
+    }
+
+    /// <inheritdoc/>
+    public async Task EnsureCanChangeAccountAsync(Guid id, CancellationToken cancellationToken)
+    {
+        var account = await repository.FindAsync<UserAggregate>(id, cancellationToken);
+
+        if (account is not null)
+        {
+            await this.EnsureCanChangeAccountAsync(account, cancellationToken);
+        }
+    }
+
     private async Task<bool> IsPlatformAdministratorAsync(Guid id, CancellationToken cancellationToken)
     {
         // Without a signed-in user (a worker, a call between services) there is nobody to ask for.
@@ -37,7 +65,11 @@ public sealed class PlatformAdministratorRolePolicy(IUserRepository repository, 
 
         var aggregate = await repository.FindAsync<UserAggregate>(id, cancellationToken);
 
-        return aggregate is { IsActive: true }
-            && aggregate.Roles.Any(role => Guid.TryParse(role, out var value) && value == options.Value.PlatformAdministratorRole);
+        return aggregate is { IsActive: true } && this.HasPlatformAdministratorRole(aggregate);
+    }
+
+    private bool HasPlatformAdministratorRole(UserAggregate aggregate)
+    {
+        return aggregate.Roles.Any(role => Guid.TryParse(role, out var value) && value == options.Value.PlatformAdministratorRole);
     }
 }

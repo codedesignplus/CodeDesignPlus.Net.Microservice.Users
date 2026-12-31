@@ -34,3 +34,4 @@ global using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.Rem
 global using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateProfile;
 global using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateJob;
 global using CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateContact;
+global using CodeDesignPlus.Net.Microservice.Users.Application.User.Services;

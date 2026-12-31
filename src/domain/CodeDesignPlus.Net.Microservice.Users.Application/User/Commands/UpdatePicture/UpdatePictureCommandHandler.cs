@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdatePicture;
 
-public class UpdatePictureCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdatePictureCommand>
+public class UpdatePictureCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdatePictureCommand>
 {
     public async ValueTask<Unit> Handle(UpdatePictureCommand request, CancellationToken cancellationToken)
     {
@@ -9,6 +9,8 @@ public class UpdatePictureCommandHandler(IUserRepository repository, IUserContex
         var aggregate = await repository.FindAsync<UserAggregate>(request.UserId, cancellationToken);
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
+
+        await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
         aggregate.UpdatePicture(request.FileId, request.Name, request.Target, user.IdUser);
 

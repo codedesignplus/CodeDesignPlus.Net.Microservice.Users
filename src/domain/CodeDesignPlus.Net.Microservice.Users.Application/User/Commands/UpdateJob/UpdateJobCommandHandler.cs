@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateJob;
 
-public class UpdateJobCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateJobCommand>
+public class UpdateJobCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IUserContext user, IPubSub pubsub, ICacheManager cacheManager) : ICommandHandler<UpdateJobCommand>
 {
     public async ValueTask<Unit> Handle(UpdateJobCommand request, CancellationToken cancellationToken)
     {
@@ -9,6 +9,8 @@ public class UpdateJobCommandHandler(IUserRepository repository, IUserContext us
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
+
+        await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
         aggregate.UpdateJobInfo(request.JobTitle, request.CompanyName, request.Department, request.EmployeeId, request.EmployeeType, request.EmployHireDate, request.OfficeLocation, user.IdUser);
 

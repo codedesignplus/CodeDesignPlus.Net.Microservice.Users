@@ -44,4 +44,9 @@ public class Errors: IErrorCodes
     /// El rol de administrador de la plataforma solo lo da o lo quita quien ya lo tiene. La API responde 403.
     /// </summary>
     public static readonly Error PlatformAdministratorRoleIsRestricted = new("208");
+
+    /// <summary>
+    /// La cuenta de un administrador de la plataforma solo la cambia o la borra otro administrador. La API responde 403.
+    /// </summary>
+    public static readonly Error PlatformAdministratorAccountIsRestricted = new("209");
 }

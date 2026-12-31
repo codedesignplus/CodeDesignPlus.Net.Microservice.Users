@@ -1,6 +1,6 @@
 namespace CodeDesignPlus.Net.Microservice.Users.Application.User.Commands.UpdateProfile;
 
-public class UpdateProfileCommandHandler(IUserRepository repository, IUserContext user, IPubSub pubsub, ICacheManager cacheManager, IOptions<UserDocumentOptions> documentOptions) : ICommandHandler<UpdateProfileCommand>
+public class UpdateProfileCommandHandler(IUserRepository repository, IPlatformAdministratorRolePolicy rolePolicy, IUserContext user, IPubSub pubsub, ICacheManager cacheManager, IOptions<UserDocumentOptions> documentOptions) : ICommandHandler<UpdateProfileCommand>
 {
     public async ValueTask<Unit> Handle(UpdateProfileCommand request, CancellationToken cancellationToken)
     {
@@ -10,6 +10,8 @@ public class UpdateProfileCommandHandler(IUserRepository repository, IUserContex
         var aggregate = await repository.FindAsync<UserAggregate>(request.Id, cancellationToken);
 
         ApplicationGuard.IsNull(aggregate, Errors.UserNotFound);
+
+        await rolePolicy.EnsureCanChangeAccountAsync(aggregate, cancellationToken);
 
         aggregate.UpdateProfile(request.FirstName, request.LastName, request.Email, request.Phone, request.DisplayName, request.DocumentNumber, request.DocumentType, request.IsActive, request.Contact, request.Job, user.IdUser, documentOptions.Value.ToRules());
 

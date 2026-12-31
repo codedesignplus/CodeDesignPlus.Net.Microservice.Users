@@ -17,7 +17,7 @@ public class UpdateUserCommandHandlerTest
         userContextMock = new Mock<IUserContext>();
         pubSubMock = new Mock<IPubSub>();
         var cacheManagerMock = new Mock<ICacheManager>();
-        handler = new UpdateUserCommandHandler(repositoryMock.Object, userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object, Microsoft.Extensions.Options.Options.Create(new UserDocumentOptions()));
+        handler = new UpdateUserCommandHandler(repositoryMock.Object, Mock.Of<IPlatformAdministratorRolePolicy>(), userContextMock.Object, pubSubMock.Object, cacheManagerMock.Object, Microsoft.Extensions.Options.Options.Create(new UserDocumentOptions()));
     }
 
     [Fact]
